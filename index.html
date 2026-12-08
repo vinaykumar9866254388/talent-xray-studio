@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TalentX-Ray Studio — All-in-One Recruiter Workstation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Document Parsers: Mammoth (DOCX) & PDF.js (PDF) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+    <style>
+        :root {
+            --prussian: #003049;
+            --prussian-dark: #002133;
+            --crimson: #D62828;
+            --crimson-dark: #B51F1F;
+            --tangerine: #F77F00;
+            --tangerine-dark: #D66B00;
+            --gold: #FCBF49;
+            --cream: #EAE2B7;
+            --canvas: #FAF8F1;
+            --surface: #FFFFFF;
+            --ink: #0F2537;
+            --muted: #4D6273;
+        }
+
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            scroll-behavior: smooth;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        /* Design System Tokens & Component States */
+        .ui-card {
+            background: var(--surface);
+            border: 1px solid rgba(0, 48, 73, 0.12);
+            border-radius: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 48, 73, 0.04);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .ui-card:hover {
+            border-color: rgba(0, 48, 73, 0.22);
+        }
+
+        .ui-input {
+            width: 100%;
+            background: #FFFFFF;
+            border: 1.5px solid rgba(0, 48, 73, 0.18);
+            border-radius: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            font-size: 0.875rem;
+            color: var(--ink);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ui-input:focus {
+            outline: none;
+            border-color: var(--prussian);
+            box-shadow: 0 0 0 3px rgba(0, 48, 73, 0.12);
+        }
+
+        .ui-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .ui-btn:active {
+            transform: scale(0.98);
+        }
+
+        .ui-btn:focus-visible {
+            outline: 2px solid var(--tangerine);
+            outline-offset: 2px;
+        }
+
+        .ui-btn-primary {
+            background: var(--prussian);
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 48, 73, 0.2);
+        }
+        .ui-btn-primary:hover {
+            background: var(--prussian-dark);
+        }
+
+        .ui-btn-accent {
+            background: linear-gradient(135deg, var(--tangerine), #E06A00);
+            color: #FFFFFF;
+            box-shadow: 0 2px 8px rgba(247, 127, 0, 0.28);
+        }
+        .ui-btn-accent:hover {
+            filter: brightness(0.95);
+        }
+
+        .ui-btn-danger {
+            background: var(--crimson);
+            color: #FFFFFF;
+        }
+        .ui-btn-danger:hover {
+            background: var(--crimson-dark);
+        }
+
+        .ui-btn-soft {
+            background: rgba(234, 226, 183, 0.45);
+            color: var(--prussian);
+            border: 1px solid rgba(0, 48, 73, 0.14);
+        }
+        .ui-btn-soft:hover {
+            background: rgba(252, 191, 73, 0.35);
+            border-color: rgba(0, 48, 73, 0.28);
+        }
+
+        /* Top Progress Bar */
+        @keyframes progressSlide {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
+        }
+        .progress-indeterminate {
+            animation: progressSlide 1.25s infinite ease-in-out;
+        }
+
+        /* Subtle Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F0E2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 48, 73, 0.26);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 48, 73, 0.45);
+        }
+
+        /* Print styles for 1-Click HM Brief PDF */
+        @media print {
+            body * { visibility: hidden !important; }
+            #hmBriefModal, #hmBriefModal * { visibility: visible !important; }
+            #hmBriefModal {
+                position: fixed !important;
+                inset: 0 !important;
+                background: #FFFFFF !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Indeterminate Progress Bar -->
+    <div id="topProgressBar" class="fixed top-0 left-0 right-0 h-1 z-50 hidden overflow-hidden bg-[#EAE2B7]">
+        <div class="h-full w-2/5 bg-gradient-to-r from-[#003049] via-[#F77F00] to-[#D62828] progress-indeterminate"></div>
+    </div>
+
+    <!-- Top Accent Strip -->
+    <div class="h-1.5 w-full bg-gradient-to-r from-[#003049] via-[#D62828] via-55% to-[#F77F00]"></div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#003049]/12 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#003049] to-[#084C6E] text-white flex items-center justify-center shadow-sm font-extrabold text-lg">
+                    TX
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#003049]">
+                            Talent<span class="text-[#D62828]">X-Ray</span> Studio
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FCBF49]/35 text-[#003049] border border-[#F77F00]/30">
+                            Pro Workstation
+                        </span>
+                    </div>
+                    <p class="text-xs text-[#4D6273]">Boolean X-Ray Sourcing • Resume Match • Outreach • Market Intel</p>
+                </div>
+            </div>
+
+            <!-- Center Role Track Switcher -->
+            <div class="flex items-center bg-[#F5F1E3] p-1 rounded-xl border border-[#003049]/12" role="group" aria-label="Role Track Filter">
+                <button type="button" data-track="all" class="track-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-[#003049] text-white shadow-sm">
+                    All Roles
+                </button>
+                <button type="button" data-track="tech" class="track-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-[#003049] hover:bg-white/70">
+                    Tech
+                </button>
+                <button type="button" data-track="nontech" class="track-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-[#003049] hover:bg-white/70">
+                    Non-Tech
+                </button>
+            </div>
+
+            <!-- Right Utilities -->
+            <div class="flex items-center gap-2">
+                <button type="button" id="globalResetBtn" class="ui-btn ui-btn-soft px-3 py-2 text-xs text-[#D62828]" title="Reset entire tool for a new search">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Reset All</span>
+                </button>
+                <button type="button" id="openCtcModalBtn" class="ui-btn ui-btn-soft px-3 py-2 text-xs">
+                    <span>₹</span>
+                    <span>CTC Calc</span>
+                </button>
+                <button type="button" id="openGuideModalBtn" class="ui-btn ui-btn-primary px-3.5 py-2 text-xs">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    <span>User Guide</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 12-Column Grid -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (5 cols): Step 1 JD Input & Step 2 Boolean Parameters -->
+        <aside class="lg:col-span-5 space-y-5 lg:sticky lg:top-20 min-w-0">
+
+            <!-- STEP 1: Paste or Upload Job Description -->
+            <section class="ui-card p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-[#003049] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                        <div>
+                            <h2 class="text-sm font-bold text-[#003049]">Paste or Upload Job Description</h2>
+                            <p class="text-[11px] text-[#4D6273]">Auto-extracts titles, skills, synonyms &amp; cities</p>
+                        </div>
+                    </div>
+                    <button type="button" id="toggleStep1Btn" aria-expanded="true" class="text-xs font-semibold text-[#003049] hover:text-[#D62828] px-2.5 py-1 rounded-lg bg-[#FAF8F1] border border-[#003049]/15">
+                        Hide
+                    </button>
+                </div>
+
+                <div id="step1Body" class="space-y-3.5">
+                    <!-- Quick Sample JD Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-semibold text-[#4D6273]">Try Sample:</span>
+                        <button type="button" id="sampleTechBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#003049]/10 text-[#003049] hover:bg-[#003049] hover:text-white transition-colors">
+                            Frontend React Lead (Tech)
+                        </button>
+                        <button type="button" id="sampleNonTechBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#FCBF49]/40 text-[#003049] hover:bg-[#F77F00] hover:text-white transition-colors">
+                            Enterprise Sales Mgr (Non-Tech)
+                        </button>
+                    </div>
+
+                    <!-- Universal File Dropzone -->
+                    <div id="jdDropzone" class="relative border-2 border-dashed border-[#003049]/25 hover:border-[#F77F00] bg-[#FAF8F1] rounded-xl p-3 text-center transition-colors cursor-pointer">
+                        <input type="file" id="jdFileInput" class="hidden" accept=".pdf,.doc,.docx,.txt,.rtf,.csv,.md,.png,.jpg,.jpeg,.jps,.webp,.gif,.svg" />
+                        <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-[#003049]">
+                            <svg class="w-4 h-4 text-[#F77F00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span class="font-semibold">Drop JD file</span>
+                            <span class="text-[#4D6273]">(PDF, Word, PNG, JPG, SVG, TXT) or</span>
+                            <span class="underline font-bold text-[#D62828]">Browse</span>
+                        </div>
+                        <p id="jdFileStatus" class="mt-1.5 text-[11px] font-medium text-[#4D6273] hidden"></p>
+                    </div>
+
+                    <!-- JD Textarea -->
+                    <textarea id="jdTextarea" rows="4" class="ui-input resize-y text-xs leading-relaxed" placeholder="Paste any Job Description here (or press Ctrl+V to paste a JD screenshot)..."></textarea>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" id="aiExtractBtn" class="sm:col-span-2 ui-btn ui-btn-accent px-3.5 py-2.5 text-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <span>Extract &amp; Expand Synonyms</span>
+                        </button>
+                        <button type="button" id="auditJdBtn" class="ui-btn ui-btn-soft px-3 py-2.5 text-xs">
+                            <svg class="w-4 h-4 text-[#D62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span>Audit JD</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 2: Refine Boolean Parameters -->
+            <section class="ui-card p-5 space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-[#F77F00] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                        <div>
+                            <h2 class="text-sm font-bold text-[#003049]">Refine Boolean Parameters</h2>
+                            <p class="text-[11px] text-[#4D6273]">Click <strong>+ Add</strong> or press Enter — updates all 21 portals live</p>
+                        </div>
+                    </div>
+                    <button type="button" id="resetParamsBtn" class="text-xs font-semibold text-[#D62828] hover:underline">
+                        Reset
+                    </button>
+                </div>
+
+                <!-- 1. Target Job Titles -->
+                <div>
+                    <label for="titleInput" class="flex items-center justify-between text-xs font-bold text-[#003049] mb-1.5">
+                        <span>Target Job Titles <span class="font-normal text-[#4D6273]">(OR group)</span></span>
+                        <span id="trackHintBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#003049]/10 text-[#003049]">All Roles</span>
+                    </label>
+                    <div id="titlesChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <div class="flex gap-1.5">
+                        <input id="titleInput" type="text" class="ui-input text-xs py-2" placeholder="e.g. Senior Frontend Engineer, UI Lead..." />
+                        <button type="button" data-add-input="titleInput" data-add-key="titles" class="chip-add-btn ui-btn ui-btn-soft px-3 text-xs shrink-0">+ Add</button>
+                    </div>
+                    <div id="titleIdeas" class="flex flex-wrap gap-1 mt-1.5"></div>
+                </div>
+
+                <!-- 2. Must-Have Skills -->
+                <div>
+                    <label for="mustSkillInput" class="block text-xs font-bold text-[#003049] mb-1.5">
+                        Must-Have Skills <span class="font-normal text-[#4D6273]">(AND group)</span>
+                    </label>
+                    <div id="mustSkillsChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <div class="flex gap-1.5">
+                        <input id="mustSkillInput" type="text" class="ui-input text-xs py-2" placeholder="e.g. React, TypeScript, Next.js..." />
+                        <button type="button" data-add-input="mustSkillInput" data-add-key="mustSkills" class="chip-add-btn ui-btn ui-btn-soft px-3 text-xs shrink-0">+ Add</button>
+                    </div>
+                    <div id="mustIdeas" class="flex flex-wrap gap-1 mt-1.5"></div>
+                </div>
+
+                <!-- 3. Locations -->
+                <div>
+                    <label for="locationInput" class="block text-xs font-bold text-[#003049] mb-1.5">
+                        Target Locations <span class="font-normal text-[#4D6273]">(Auto-expands Indian city aliases)</span>
+                    </label>
+                    <div id="locationsChips" class="flex flex-wrap gap-1.5 mb-2"></div>
+                    <div class="flex gap-1.5">
+                        <input id="locationInput" type="text" class="ui-input text-xs py-2" placeholder="e.g. Bengaluru, Hyderabad, Mumbai, Remote..." />
+                        <button type="button" data-add-input="locationInput" data-add-key="locations" class="chip-add-btn ui-btn ui-btn-soft px-3 text-xs shrink-0">+ Add</button>
+                    </div>
+                </div>
+
+                <!-- Collapsible More Filters & Modifiers -->
+                <div class="border-t border-[#003049]/10 pt-3">
+                    <button type="button" id="toggleMoreFiltersBtn" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-[#FAF8F1] hover:bg-[#EAE2B7]/50 border border-[#003049]/12 text-xs font-bold text-[#003049]">
+                        <span class="flex items-center gap-2">
+                            <span>More Filters &amp; Modifiers</span>
+                            <span id="activeFiltersBadge" class="px-2 py-0.5 rounded-full text-[10px] bg-[#003049] text-white">0 active</span>
+                        </span>
+                        <span id="moreFiltersArrow" class="text-[#4D6273]">▼</span>
+                    </button>
+
+                    <div id="moreFiltersBody" class="hidden mt-3 space-y-3.5 pt-1">
+                        <!-- Bonus Skills -->
+                        <div>
+                            <label for="bonusSkillInput" class="block text-xs font-bold text-[#003049] mb-1">Bonus / Good-to-Have Skills <span class="font-normal text-[#4D6273]">(OR group)</span></label>
+                            <div id="bonusSkillsChips" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+                            <div class="flex gap-1.5">
+                                <input id="bonusSkillInput" type="text" class="ui-input text-xs py-1.5" placeholder="e.g. GraphQL, AWS, Tailwind..." />
+                                <button type="button" data-add-input="bonusSkillInput" data-add-key="bonusSkills" class="chip-add-btn ui-btn ui-btn-soft px-3 text-xs shrink-0">+ Add</button>
+                            </div>
+                        </div>
+
+                        <!-- Target Companies -->
+                        <div>
+                            <label for="companyInput" class="block text-xs font-bold text-[#003049] mb-1">Target Companies <span class="font-normal text-[#4D6273]">(Poach / Pedigree list)</span></label>
+                            <div id="companiesChips" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+                            <div class="flex gap-1.5">
+                                <input id="companyInput" type="text" class="ui-input text-xs py-1.5" placeholder="e.g. Swiggy, Razorpay, Atlassian..." />
+                                <button type="button" data-add-input="companyInput" data-add-key="companies" class="chip-add-btn ui-btn ui-btn-soft px-3 text-xs shrink-0">+ Add</button>
+                            </div>
+                        </div>
+
+                        <!-- Education & Exclusions -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="eduInput" class="block text-xs font-bold text-[#003049] mb-1">Education / Pedigree</label>
+                                <div id="educationChips" class="flex flex-wrap gap-1 mb-1.5"></div>
+                                <div class="flex gap-1">
+                                    <input id="eduInput" type="text" class="ui-input text-xs py-1.5" placeholder="IIT, NIT, IIM, MBA..." />
+                                    <button type="button" data-add-input="eduInput" data-add-key="education" class="chip-add-btn ui-btn ui-btn-soft px-2.5 text-xs shrink-0">+</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="excludeInput" class="block text-xs font-bold text-[#D62828] mb-1">Exclude Terms (NOT)</label>
+                                <div id="exclusionsChips" class="flex flex-wrap gap-1 mb-1.5"></div>
+                                <div class="flex gap-1">
+                                    <input id="excludeInput" type="text" class="ui-input text-xs py-1.5" placeholder="intern, fresher, jobs..." />
+                                    <button type="button" data-add-input="excludeInput" data-add-key="exclusions" class="chip-add-btn ui-btn ui-btn-soft px-2.5 text-xs shrink-0">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Experience, Notice Period, Freshness -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="minExpInput" class="block text-[11px] font-bold text-[#003049] mb-1">Min Exp (Yrs)</label>
+                                <input id="minExpInput" type="number" min="0" max="40" class="ui-input text-xs py-1.5" placeholder="e.g. 4" />
+                            </div>
+                            <div>
+                                <label for="maxExpInput" class="block text-[11px] font-bold text-[#003049] mb-1">Max Exp (Yrs)</label>
+                                <input id="maxExpInput" type="number" min="0" max="45" class="ui-input text-xs py-1.5" placeholder="e.g. 9" />
+                            </div>
+                            <div>
+                                <label for="freshnessSelect" class="block text-[11px] font-bold text-[#003049] mb-1">Freshness</label>
+                                <select id="freshnessSelect" class="ui-input text-xs py-1.5">
+                                    <option value="">Any Time</option>
+                                    <option value="w">Past Week</option>
+                                    <option value="m">Past Month</option>
+                                    <option value="y">Past Year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Checkboxes -->
+                        <div class="flex flex-wrap gap-4 pt-1 text-xs text-[#003049]">
+                            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+                                <input id="indiaDomainToggle" type="checkbox" checked class="rounded border-[#003049]/30 accent-[#003049]" />
+                                <span>India-Focused Domains (in.linkedin.com)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+                                <input id="emailBoostToggle" type="checkbox" class="rounded border-[#003049]/30 accent-[#F77F00]" />
+                                <span>Email / Contact Boost (@gmail.com)</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+                                <input id="immediateJoinerToggle" type="checkbox" class="rounded border-[#003049]/30 accent-[#D62828]" />
+                                <span>Immediate / 30d Notice Boost</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- RIGHT COLUMN (7 cols): Unified Recruiter Workspace -->
+        <section id="workspaceSection" class="lg:col-span-7 space-y-4 min-w-0">
+
+            <!-- Slim Active Mandate & Plain-English Translator Banner -->
+            <div class="ui-card p-4 bg-gradient-to-r from-[#003049] to-[#0A4666] text-white border-none">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 text-[11px] uppercase tracking-wider font-bold text-[#FCBF49]">
+                            <span>Active Sourcing Mandate</span>
+                            <span id="mandatePrecisionTag" class="px-2 py-0.5 rounded-full bg-white/15 text-white">Balanced</span>
+                        </div>
+                        <p id="plainEnglishSummary" class="text-xs sm:text-sm text-white/95 mt-1 leading-relaxed">
+                            Finding candidates matching your parameters...
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" id="openHmBriefBtn" class="ui-btn px-3 py-2 text-xs bg-[#FCBF49] text-[#003049] hover:bg-[#FFD166]">
+                            <span>HM Brief</span>
+                        </button>
+                        <button type="button" id="quickSavePresetBtn" class="ui-btn px-3 py-2 text-xs bg-white/15 text-white hover:bg-white/25">
+                            <span>Save Preset</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6-Tab Workspace Navigation -->
+            <div class="ui-card p-1.5 flex items-center gap-1 overflow-x-auto" role="tablist">
+                <button type="button" data-tab="xray" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap bg-[#003049] text-white">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span>X-Ray Searches</span>
+                    <span id="tabCountXray" class="px-1.5 py-0.5 rounded-full text-[10px] bg-white/20">21</span>
+                </button>
+                <button type="button" data-tab="outreach" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap text-[#003049] hover:bg-[#FAF8F1]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span>Outreach</span>
+                </button>
+                <button type="button" data-tab="screening" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap text-[#003049] hover:bg-[#FAF8F1]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span>Screening</span>
+                </button>
+                <button type="button" data-tab="match" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap text-[#003049] hover:bg-[#FAF8F1]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span>Match Matrix</span>
+                </button>
+                <button type="button" data-tab="market" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap text-[#003049] hover:bg-[#FAF8F1]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                    <span>Market Intel</span>
+                </button>
+                <button type="button" data-tab="presets" class="workspace-tab ui-btn px-3.5 py-2 text-xs whitespace-nowrap text-[#003049] hover:bg-[#FAF8F1]">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    <span>Presets</span>
+                    <span id="tabCountPresets" class="px-1.5 py-0.5 rounded-full text-[10px] bg-[#EAE2B7] text-[#003049]">0</span>
+                </button>
+            </div>
+
+            <!-- ==================== TAB 1: X-RAY SEARCHES ==================== -->
+            <div id="view-xray" class="workspace-view space-y-4">
+
+                <!-- Control Dock -->
+                <div class="ui-card p-4 space-y-3">
+                    <!-- Row 1: Search + Category Filters -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative flex-1 min-w-[180px]">
+                            <input id="platformSearchInput" type="text" class="ui-input text-xs py-2 pl-8" placeholder="Find site (LinkedIn, Naukri, GitHub...)" />
+                            <svg class="w-3.5 h-3.5 text-[#4D6273] absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" data-cat="all" class="cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#003049] text-white">All</button>
+                            <button type="button" data-cat="portals" class="cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]">Job Portals</button>
+                            <button type="button" data-cat="tech" class="cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]">Tech &amp; Creative</button>
+                            <button type="button" data-cat="social" class="cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]">Social</button>
+                            <button type="button" data-cat="resumes" class="cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]">PDF Resumes</button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Precision Slider + 0-Results Fixer + Utility Drawers -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#003049]/10">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[11px] font-bold text-[#4D6273] mr-1">Precision:</span>
+                            <button type="button" data-precision="strict" class="precision-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#003049]/15 text-[#003049] hover:bg-[#FAF8F1]">Strict</button>
+                            <button type="button" data-precision="balanced" class="precision-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#003049] text-white">Balanced</button>
+                            <button type="button" data-precision="broad" class="precision-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border border-[#003049]/15 text-[#003049] hover:bg-[#FAF8F1]">Broad</button>
+                            <button type="button" id="zeroResultsFixBtn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#D62828]/10 text-[#D62828] hover:bg-[#D62828] hover:text-white transition-colors">
+                                0-Results Fixer
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-drawer="nativeDrawer" class="drawer-toggle-btn ui-btn ui-btn-soft px-2.5 py-1.5 text-[11px]">Native Boolean</button>
+                            <button type="button" data-drawer="debugDrawer" class="drawer-toggle-btn ui-btn ui-btn-soft px-2.5 py-1.5 text-[11px]">Debug / Import</button>
+                            <button type="button" data-drawer="customSiteDrawer" class="drawer-toggle-btn ui-btn ui-btn-soft px-2.5 py-1.5 text-[11px]">+ Custom Site</button>
+                            <button type="button" id="copyAllVisibleBtn" class="ui-btn ui-btn-primary px-2.5 py-1.5 text-[11px]">Copy Top Queries</button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Drawer A: Native Portal Boolean (Naukri Resdex / LinkedIn Recruiter / IIMJobs) -->
+                    <div id="nativeDrawer" class="hidden rounded-xl bg-[#FAF8F1] border border-[#003049]/15 p-3.5 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-[#003049]">Direct Portal Boolean (No site:):</span>
+                                <button type="button" data-native="naukri" class="native-tab px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#003049] text-white">Naukri Resdex</button>
+                                <button type="button" data-native="linkedin" class="native-tab px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-[#003049] border border-[#003049]/15">LinkedIn Recruiter</button>
+                                <button type="button" data-native="iimjobs" class="native-tab px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-[#003049] border border-[#003049]/15">IIMJobs</button>
+                            </div>
+                            <button type="button" id="copyNativeBtn" class="ui-btn ui-btn-accent px-3 py-1 text-[11px]">Copy Native Boolean</button>
+                        </div>
+                        <textarea id="nativeBooleanBox" rows="2" class="ui-input font-mono-code text-xs bg-white" readonly></textarea>
+                    </div>
+
+                    <!-- Collapsible Drawer B: Boolean Debugger & Reverse Importer -->
+                    <div id="debugDrawer" class="hidden rounded-xl bg-[#FAF8F1] border border-[#003049]/15 p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-[#003049]">Boolean Debugger &amp; Reverse Importer</span>
+                            <span class="text-[11px] text-[#4D6273]">Paste any existing Boolean string</span>
+                        </div>
+                        <textarea id="debugInputBox" rows="2" class="ui-input font-mono-code text-xs bg-white" placeholder='e.g. ("Frontend Engineer" OR "UI Lead") AND ("React" AND "TypeScript") ("Bengaluru" OR "Hyderabad") -intern'></textarea>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="runDebugBtn" class="ui-btn ui-btn-primary px-3 py-1.5 text-xs">Check &amp; Explain</button>
+                            <button type="button" id="autoFixDebugBtn" class="ui-btn ui-btn-soft px-3 py-1.5 text-xs">Auto-Fix Syntax</button>
+                            <button type="button" id="importDebugBtn" class="ui-btn ui-btn-accent px-3 py-1.5 text-xs">Import into Chips</button>
+                        </div>
+                        <div id="debugOutputArea" class="hidden text-xs bg-white rounded-lg p-3 border border-[#003049]/12 space-y-1.5"></div>
+                    </div>
+
+                    <!-- Collapsible Drawer C: + Custom Site -->
+                    <div id="customSiteDrawer" class="hidden rounded-xl bg-[#FAF8F1] border border-[#003049]/15 p-3.5 space-y-2.5">
+                        <span class="text-xs font-bold text-[#003049] block">Add Any Custom Domain to X-Ray</span>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input id="customSiteName" type="text" class="ui-input text-xs py-1.5" placeholder="Name (e.g. Peerlist)" />
+                            <input id="customSiteDomain" type="text" class="ui-input text-xs py-1.5" placeholder="Domain (e.g. peerlist.io)" />
+                            <button type="button" id="addCustomSiteBtn" class="ui-btn ui-btn-danger px-3 py-1.5 text-xs">+ Add Site</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Container -->
+                <div id="resultsContainer" class="space-y-3.5"></div>
+
+                <!-- Progressive Disclosure Button (Top 4 vs All 21) -->
+                <div id="showMoreWrapper" class="text-center pt-1 hidden">
+                    <button type="button" id="toggleShowAllPlatformsBtn" class="ui-btn ui-btn-soft px-5 py-2.5 text-xs shadow-sm">
+                        Explore More Platforms ↓
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 2: OUTREACH ==================== -->
+            <div id="view-outreach" class="workspace-view hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-[#003049]">Candidate Outreach Studio</h2>
+                            <p class="text-xs text-[#4D6273]">Tailored messages synced with your active sourcing mandate</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" data-channel="linkedin" class="channel-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#003049] text-white">LinkedIn</button>
+                            <button type="button" data-channel="email" class="channel-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049]">Email</button>
+                            <button type="button" data-channel="whatsapp" class="channel-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#FAF8F1] text-[#003049]">WhatsApp</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#003049] mb-1">Candidate Name</label>
+                            <input id="outreachCandidateName" type="text" class="ui-input text-xs py-2" placeholder="e.g. Ananya" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#003049] mb-1">Your Name / Company</label>
+                            <input id="outreachRecruiterName" type="text" class="ui-input text-xs py-2" placeholder="e.g. Rahul @ Acme" />
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-[#003049] mb-1">Tone</label>
+                            <select id="outreachTone" class="ui-input text-xs py-2">
+                                <option value="warm">Warm &amp; Conversational</option>
+                                <option value="executive">Concise &amp; Executive</option>
+                                <option value="direct">High-Response Direct</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="generateOutreachBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs">Generate Outreach Draft</button>
+                        <button type="button" id="copyOutreachBtn" class="ui-btn ui-btn-primary px-4 py-2 text-xs">Copy Message</button>
+                    </div>
+
+                    <textarea id="outreachOutput" rows="9" class="ui-input text-xs leading-relaxed bg-[#FAF8F1]" placeholder="Click 'Generate Outreach Draft' to craft a tailored message..."></textarea>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-[#003049]/10 text-xs">
+                        <button type="button" data-jump-tab="xray" class="font-bold text-[#003049] hover:underline">← Back to X-Ray Searches</button>
+                        <button type="button" data-jump-tab="screening" class="font-bold text-[#F77F00] hover:underline">Next: Screening Scorecard →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 3: SCREENING SCORECARD ==================== -->
+            <div id="view-screening" class="workspace-view hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-[#003049]">Phone-Screen Questions &amp; Scorecard</h2>
+                            <p class="text-xs text-[#4D6273]">Auto-generated from your active titles &amp; skills with Green/Red flags</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" id="generateScreeningBtn" class="ui-btn ui-btn-accent px-3.5 py-2 text-xs">Refresh Questions</button>
+                            <button type="button" id="copyScreeningBtn" class="ui-btn ui-btn-primary px-3.5 py-2 text-xs">Copy Scorecard</button>
+                        </div>
+                    </div>
+
+                    <div id="screeningList" class="space-y-3"></div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-[#003049]/10 text-xs">
+                        <button type="button" data-jump-tab="outreach" class="font-bold text-[#003049] hover:underline">← Back to Outreach</button>
+                        <button type="button" data-jump-tab="match" class="font-bold text-[#F77F00] hover:underline">Next: Resume Match Matrix →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 4: BULK RESUME MATCH MATRIX ==================== -->
+            <div id="view-match" class="workspace-view hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-[#003049]">Resume-vs-JD Bulk Compare Matrix</h2>
+                            <p class="text-xs text-[#4D6273]">Upload 1–5 resumes (PDF, Word, TXT) or paste text to rank candidates side-by-side</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" id="copyMatchMatrixBtn" class="ui-btn ui-btn-primary px-3.5 py-2 text-xs">Copy HM Matrix</button>
+                            <button type="button" id="clearMatchesBtn" class="ui-btn ui-btn-soft px-3 py-2 text-xs text-[#D62828]">Clear</button>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Resume Dropzone -->
+                    <div id="resumeDropzone" class="border-2 border-dashed border-[#003049]/25 hover:border-[#F77F00] bg-[#FAF8F1] rounded-xl p-4 text-center cursor-pointer transition-colors">
+                        <input type="file" id="resumeFileInput" multiple class="hidden" accept=".pdf,.doc,.docx,.txt,.rtf" />
+                        <p class="text-xs font-bold text-[#003049]">Drop up to 5 Candidate Resumes here or <span class="text-[#D62828] underline">Browse Files</span></p>
+                        <p class="text-[11px] text-[#4D6273] mt-1">Supports PDF, DOCX, DOC, TXT • Scores instantly against your active parameters</p>
+                    </div>
+
+                    <!-- Paste Single Resume Option -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="pasteCandidateName" type="text" class="ui-input text-xs py-2 sm:w-44" placeholder="Candidate Name" />
+                        <input id="pasteResumeText" type="text" class="ui-input text-xs py-2 flex-1" placeholder="Or paste resume summary / LinkedIn text here..." />
+                        <button type="button" id="scorePastedResumeBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs shrink-0">Score &amp; Add</button>
+                    </div>
+
+                    <!-- Ranked Matrix Table -->
+                    <div id="matchMatrixContainer" class="space-y-3">
+                        <div class="text-center py-8 text-xs text-[#4D6273] bg-[#FAF8F1] rounded-xl border border-[#003049]/10">
+                            No resumes scored yet. Upload 1–5 resumes above to build a ranked Hiring Manager matrix.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 5: MARKET INTEL ==================== -->
+            <div id="view-market" class="workspace-view hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-bold text-[#003049]">Market &amp; Salary Benchmark Snapshot</h2>
+                            <p class="text-xs text-[#4D6273]">Estimated India compensation bands, target competitors &amp; trending skills</p>
+                        </div>
+                        <button type="button" id="refreshMarketBtn" class="ui-btn ui-btn-accent px-3.5 py-2 text-xs">Refresh Snapshot</button>
+                    </div>
+
+                    <div id="marketSnapshotBody" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- ==================== TAB 6: PRESETS ==================== -->
+            <div id="view-presets" class="workspace-view hidden space-y-4">
+                <div class="ui-card p-5 space-y-4">
+                    <div>
+                        <h2 class="text-base font-bold text-[#003049]">Saved Sourcing Presets</h2>
+                        <p class="text-xs text-[#4D6273]">Stored locally in your browser so your mandates persist across sessions</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input id="presetNameInput" type="text" class="ui-input text-xs py-2 flex-1" placeholder="Preset name (e.g. Sr React Lead - BLR)" />
+                        <button type="button" id="autoNamePresetBtn" class="ui-btn ui-btn-soft px-3 py-2 text-xs">Auto-Fill Name</button>
+                        <button type="button" id="savePresetBtn" class="ui-btn ui-btn-primary px-4 py-2 text-xs">Save Current Mandate</button>
+                    </div>
+
+                    <div id="presetsList" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#003049]/10 bg-white/80 mt-8">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4D6273]">
+            <span><strong>TalentX-Ray Studio</strong> — Built for fast, high-precision Tech &amp; Non-Tech sourcing.</span>
+            <span>Tip: If Google shows a CAPTCHA, use the instant <strong>Bing</strong> or <strong>DDG</strong> backup links on any card.</span>
+        </div>
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 pb-4 pt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4D6273] border-t border-[#003049]/5">
+            <span>Powered by <strong>Vinay Ravindran, SPHRi™</strong> , December , 2026 © - Version 1. 0</span>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSenmOKZGMl6EYcaH8cxzcVO5B9aMX4ue7oEW9T7G2oXqH4lTg/viewform" target="_blank" rel="noopener noreferrer" class="font-bold text-[#003049] hover:text-[#D62828] underline">Submit Feedback ↗</a>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: USER GUIDE ==================== -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden bg-[#003049]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[#003049]/20 overflow-hidden">
+            <div class="px-6 py-4 bg-[#003049] text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-extrabold">TalentX-Ray Studio — Recruiter Handbook</h2>
+                    <p class="text-xs text-[#FCBF49]">Complete guide to X-Ray Boolean sourcing, 32-word optimization &amp; workflows</p>
+                </div>
+                <button type="button" data-close-modal="guideModal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+            </div>
+
+            <!-- Quick Jump Pills -->
+            <div class="px-6 py-2.5 bg-[#FAF8F1] border-b border-[#003049]/10 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <a href="#guide-workflow" class="px-2.5 py-1 rounded-lg bg-white border border-[#003049]/15 text-[#003049] hover:bg-[#FCBF49]/40">1. 5-Step Workflow</a>
+                <a href="#guide-filters" class="px-2.5 py-1 rounded-lg bg-white border border-[#003049]/15 text-[#003049] hover:bg-[#FCBF49]/40">2. Boolean Filters</a>
+                <a href="#guide-32w" class="px-2.5 py-1 rounded-lg bg-white border border-[#003049]/15 text-[#003049] hover:bg-[#FCBF49]/40">3. 32-Word Limit</a>
+                <a href="#guide-cheatsheet" class="px-2.5 py-1 rounded-lg bg-white border border-[#003049]/15 text-[#003049] hover:bg-[#FCBF49]/40">4. Operator Cheat Sheet</a>
+                <a href="#guide-troubleshoot" class="px-2.5 py-1 rounded-lg bg-white border border-[#003049]/15 text-[#003049] hover:bg-[#FCBF49]/40">5. Troubleshooting</a>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6 text-xs sm:text-sm leading-relaxed text-[#0F2537]">
+                <section id="guide-workflow" class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-[#003049]">1. End-to-End 5-Step Recruiter Workflow</h3>
+                    <ol class="list-decimal pl-5 space-y-1.5 text-[#4D6273]">
+                        <li><strong>Pick a Track:</strong> Switch between <em>All Roles</em>, <em>Tech</em>, or <em>Non-Tech</em> in the header to filter platforms and get role-relevant keyword suggestions.</li>
+                        <li><strong>Paste or Upload Any JD:</strong> Drop a PDF, Word (`.docx`), or TXT job description in Step 1 and click <strong>Extract &amp; Expand Synonyms</strong>.</li>
+                        <li><strong>Fine-Tune Chips in Step 2:</strong> Add or remove Titles, Must-Have Skills, and Locations. Every edit updates all 21 X-Ray strings instantaneously.</li>
+                        <li><strong>Launch X-Ray or Native Boolean:</strong> Click <strong>Open in Google</strong> (or <em>Bing / DDG</em> backups) on your top platforms, or open <strong>Native Boolean</strong> to paste directly into Naukri Resdex / LinkedIn Recruiter.</li>
+                        <li><strong>Engage, Screen &amp; Rank:</strong> Jump to <strong>Outreach</strong>, <strong>Screening</strong>, <strong>Match Matrix</strong>, and <strong>HM Brief</strong>—all synced to the same mandate.</li>
+                    </ol>
+                </section>
+
+                <section id="guide-filters" class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-[#003049]">2. How Boolean Filters Work</h3>
+                    <ul class="list-disc pl-5 space-y-1 text-[#4D6273]">
+                        <li><strong>Target Job Titles (OR):</strong> Finds candidates matching <em>any</em> listed title (e.g., <code>("Frontend Engineer" OR "UI Lead")</code>).</li>
+                        <li><strong>Must-Have Skills (AND):</strong> Requires <em>all</em> listed skills in Balanced/Strict mode, or relaxes to <code>OR</code> in Broad / 0-Results mode.</li>
+                        <li><strong>Indian City Aliases:</strong> Adding <em>Bengaluru</em> automatically includes <code>("Bengaluru" OR "Bangalore")</code>; <em>Mumbai</em> includes <code>Navi Mumbai</code>; <em>Delhi NCR</em> includes <code>Gurgaon / Gurugram / Noida</code>.</li>
+                        <li><strong>Exclusions (NOT):</strong> Prefixed with <code>-</code> (e.g., <code>-intern -fresher -jobs</code>) to strip out job postings and junior noise.</li>
+                    </ul>
+                </section>
+
+                <section id="guide-32w" class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-[#D62828]">3. Beating Google's 32-Word Query Limit</h3>
+                    <p class="text-[#4D6273]">Google silently ignores keywords past the 32nd word. Every platform card displays a live word badge. When a query turns <strong class="text-[#D62828]">red (&gt;32w)</strong>, click <strong>Split A/B</strong> on that card to divide it into a lean <em>Core Query A</em> and an <em>Extended Query B</em>.</p>
+                </section>
+
+                <section id="guide-cheatsheet" class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-[#003049]">4. X-Ray Operator Cheat Sheet</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-code text-xs">
+                        <div class="p-2.5 rounded-lg bg-[#FAF8F1] border border-[#003049]/10"><strong>site:in.linkedin.com/in</strong> — Indian LinkedIn profiles only</div>
+                        <div class="p-2.5 rounded-lg bg-[#FAF8F1] border border-[#003049]/10"><strong>"exact phrase"</strong> — Matches exact multi-word title</div>
+                        <div class="p-2.5 rounded-lg bg-[#FAF8F1] border border-[#003049]/10"><strong>(A OR B)</strong> — Groups synonyms together</div>
+                        <div class="p-2.5 rounded-lg bg-[#FAF8F1] border border-[#003049]/10"><strong>filetype:pdf</strong> — Surfaces downloadable PDF resumes</div>
+                    </div>
+                </section>
+
+                <section id="guide-troubleshoot" class="space-y-2">
+                    <h3 class="text-sm font-extrabold text-[#003049]">5. Quick Troubleshooting</h3>
+                    <ul class="list-disc pl-5 space-y-1 text-[#4D6273]">
+                        <li><strong>0 Results on Google?</strong> Click the red <strong>0-Results Fixer</strong> button in the Control Dock to broaden skills and relax quotes.</li>
+                        <li><strong>Google CAPTCHA?</strong> Click the <strong>Bing</strong> or <strong>DDG</strong> buttons right next to Open in Google to continue sourcing without interruption.</li>
+                    </ul>
+                </section>
+            </div>
+
+            <div class="px-6 py-3.5 bg-[#FAF8F1] border-t border-[#003049]/10 flex items-center justify-between">
+                <button type="button" id="guideLoadSampleBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs">Load Sample JD &amp; Start</button>
+                <button type="button" data-close-modal="guideModal" class="ui-btn ui-btn-primary px-4 py-2 text-xs">Close Guide</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: INDIA CTC & BUYOUT CALCULATOR ==================== -->
+    <div id="ctcModal" class="fixed inset-0 z-50 hidden bg-[#003049]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-[#003049]/20 overflow-hidden">
+            <div class="px-5 py-4 bg-[#003049] text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-extrabold">India CTC, Hike % &amp; Notice Buyout Calculator</h2>
+                    <p class="text-[11px] text-[#FCBF49]">Live screening-call utility (LPA &amp; New Tax Regime estimate)</p>
+                </div>
+                <button type="button" data-close-modal="ctcModal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#003049] mb-1">Current CTC (LPA)</label>
+                        <input id="ctcCurrent" type="number" step="0.5" value="18" class="ui-input text-xs py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#003049] mb-1">Expected / Offer CTC (LPA)</label>
+                        <input id="ctcExpected" type="number" step="0.5" value="24" class="ui-input text-xs py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#003049] mb-1">Variable Pay (%)</label>
+                        <input id="ctcVariablePct" type="number" min="0" max="50" value="10" class="ui-input text-xs py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-[#003049] mb-1">Notice Buyout Days</label>
+                        <input id="ctcBuyoutDays" type="number" min="0" max="120" value="30" class="ui-input text-xs py-2" />
+                    </div>
+                </div>
+
+                <div id="ctcResultsBox" class="grid grid-cols-2 gap-2.5 bg-[#FAF8F1] p-3.5 rounded-xl border border-[#003049]/12 text-xs">
+                    <!-- Populated dynamically -->
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button type="button" id="copyCtcSummaryBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs">Copy Call Summary</button>
+                    <button type="button" data-close-modal="ctcModal" class="ui-btn ui-btn-soft px-4 py-2 text-xs">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: 1-CLICK HM BRIEF ==================== -->
+    <div id="hmBriefModal" class="fixed inset-0 z-50 hidden bg-[#003049]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[#003049]/20 overflow-hidden">
+            <div class="px-6 py-4 bg-[#003049] text-white flex items-center justify-between no-print">
+                <div>
+                    <h2 class="text-sm font-extrabold">Hiring Manager Sourcing Brief</h2>
+                    <p class="text-[11px] text-[#FCBF49]">Ready to share on Slack, Teams, Email, or Print as PDF</p>
+                </div>
+                <button type="button" data-close-modal="hmBriefModal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+            </div>
+            <div id="hmBriefContent" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-[#0F2537]"></div>
+            <div class="px-6 py-3.5 bg-[#FAF8F1] border-t border-[#003049]/10 flex items-center justify-between no-print">
+                <button type="button" id="printHmBriefBtn" class="ui-btn ui-btn-soft px-4 py-2 text-xs">Print / Save PDF</button>
+                <div class="flex gap-2">
+                    <button type="button" id="copyHmBriefBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs">Copy Brief</button>
+                    <button type="button" data-close-modal="hmBriefModal" class="ui-btn ui-btn-primary px-4 py-2 text-xs">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: JD QUALITY & INCLUSIVE AUDITOR ==================== -->
+    <div id="jdAuditModal" class="fixed inset-0 z-50 hidden bg-[#003049]/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-[#003049]/20 overflow-hidden">
+            <div class="px-6 py-4 bg-[#003049] text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-sm font-extrabold">JD Quality &amp; Inclusive Language Auditor</h2>
+                    <p class="text-[11px] text-[#FCBF49]">Detects unicorn overload, missing details &amp; biased phrasing</p>
+                </div>
+                <button type="button" data-close-modal="jdAuditModal" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold">✕</button>
+            </div>
+            <div id="jdAuditBody" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm"></div>
+            <div class="px-6 py-3.5 bg-[#FAF8F1] border-t border-[#003049]/10 flex items-center justify-end gap-2">
+                <button type="button" id="applyRewrittenJdBtn" class="ui-btn ui-btn-accent px-4 py-2 text-xs">Apply Improved JD to Step 1</button>
+                <button type="button" data-close-modal="jdAuditModal" class="ui-btn ui-btn-primary px-4 py-2 text-xs">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-[#003049] text-white text-xs font-semibold shadow-xl border border-[#FCBF49]/40">
+        <span class="w-2 h-2 rounded-full bg-[#FCBF49]"></span>
+        <span id="toastMsg">Done!</span>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. STATE & CONFIGURATION
+            // =========================================================================
+            const STORAGE_KEYS = {
+                presets: 'txr_presets_v4',
+                customSites: 'txr_custom_sites_v4'
+            };
+
+            const SAMPLE_JDS = {
+                tech: `Role: Senior Frontend Engineer / Frontend Lead
+Location: Bengaluru or Hyderabad (Hybrid)
+Experience: 5 - 9 years
+Must-Have Skills: React, TypeScript, Next.js, JavaScript, REST APIs
+Good to Have: GraphQL, AWS, Tailwind CSS, Microfrontends
+Target Companies: Swiggy, Razorpay, Atlassian, Flipkart, CRED
+Education: B.Tech / B.E. (IIT / NIT preferred)
+We are looking for a strong UI architect to lead our core web experience.`,
+                nontech: `Role: Enterprise Account Executive / B2B Sales Manager
+Location: Mumbai, Gurugram, or Bengaluru
+Experience: 4 - 8 years
+Must-Have Skills: Enterprise Sales, B2B SaaS, Pipeline Management, Consultative Selling
+Good to Have: Salesforce, Strategic Partnerships, Key Account Management, Renewal Sales
+Target Companies: Zoho, Freshworks, Salesforce, Darwinbox, HubSpot
+Education: MBA (IIM / Tier-1 preferred)
+Own full-cycle enterprise deals across India and APAC.`
+            };
+
+            const TRACK_IDEAS = {
+                all: {
+                    titles: ['Senior Frontend Engineer', 'Product Manager', 'Enterprise Account Executive', 'Data Scientist', 'HR Business Partner'],
+                    must: ['React', 'TypeScript', 'B2B SaaS', 'SQL', 'Stakeholder Management'],
+                    placeholders: {
+                        title: 'e.g. Senior Frontend Engineer, Account Executive...',
+                        must: 'e.g. React, TypeScript, Enterprise Sales...',
+                        bonus: 'e.g. AWS, Salesforce, GraphQL...'
+                    }
+                },
+                tech: {
+                    titles: ['Senior Frontend Engineer', 'Staff Software Engineer', 'Backend Engineer', 'DevOps Engineer', 'Engineering Manager'],
+                    must: ['React', 'TypeScript', 'Node.js', 'Python', 'Kubernetes', 'AWS'],
+                    placeholders: {
+                        title: 'e.g. Senior Frontend Engineer, Tech Lead, SDE-2...',
+                        must: 'e.g. React, TypeScript, Go, AWS, Microservices...',
+                        bonus: 'e.g. GraphQL, Docker, Terraform, Next.js...'
+                    }
+                },
+                nontech: {
+                    titles: ['Enterprise Account Executive', 'B2B Sales Manager', 'Customer Success Manager', 'Chartered Accountant', 'Talent Acquisition Lead'],
+                    must: ['Enterprise Sales', 'B2B SaaS', 'Pipeline Management', 'Financial Modeling', 'Client Acquisition'],
+                    placeholders: {
+                        title: 'e.g. Enterprise Account Executive, Sales Director, HRBP...',
+                        must: 'e.g. Enterprise Sales, B2B SaaS, P&L Management...',
+                        bonus: 'e.g. Salesforce, HubSpot, Strategic Partnerships...'
+                    }
+                }
+            };
+
+            const CITY_ALIASES = {
+                'bengaluru': ['Bengaluru', 'Bangalore'],
+                'bangalore': ['Bengaluru', 'Bangalore'],
+                'mumbai': ['Mumbai', 'Navi Mumbai', 'Thane'],
+                'delhi': ['Delhi', 'New Delhi', 'NCR', 'Gurgaon', 'Gurugram', 'Noida'],
+                'delhi ncr': ['Delhi', 'NCR', 'Gurgaon', 'Gurugram', 'Noida'],
+                'gurgaon': ['Gurgaon', 'Gurugram', 'Delhi NCR'],
+                'gurugram': ['Gurugram', 'Gurgaon', 'Delhi NCR'],
+                'hyderabad': ['Hyderabad', 'Secunderabad'],
+                'pune': ['Pune', 'Pimpri'],
+                'chennai': ['Chennai', 'Madras'],
+                'kolkata': ['Kolkata', 'Calcutta']
+            };
+
+            const DEFAULT_PLATFORMS = [
+                { id: 'linkedin', name: 'LinkedIn Profiles', category: 'portals', track: 'all', featured: true, domain: 'linkedin.com/in', indiaDomain: 'in.linkedin.com/in', desc: 'Top global & Indian professional profiles' },
+                { id: 'naukri', name: 'Naukri Public Profiles', category: 'portals', track: 'all', featured: true, domain: 'naukri.com', indiaDomain: 'naukri.com', extra: '-jobs -careers', desc: 'Active Indian job-seeker profiles & resumes' },
+                { id: 'github', name: 'GitHub Developers', category: 'tech', track: 'tech', featured: true, domain: 'github.com', extra: '"repositories" -inurl:issues -inurl:pull', desc: 'Open-source engineers & code portfolios' },
+                { id: 'gdocs_pdf', name: 'Google PDF Resumes', category: 'resumes', track: 'all', featured: true, domain: '', extra: '(inurl:resume OR inurl:cv OR intitle:resume) filetype:pdf', desc: 'Direct downloadable PDF resumes across the web' },
+                { id: 'instahyre', name: 'Instahyre Profiles', category: 'portals', track: 'tech', featured: false, domain: 'instahyre.com', desc: 'Curated Indian tech & product talent' },
+                { id: 'iimjobs', name: 'IIMJobs / Hirist', category: 'portals', track: 'nontech', featured: false, domain: 'iimjobs.com', desc: 'Management, Finance, Sales & MBA talent' },
+                { id: 'foundit', name: 'Foundit (Monster India)', category: 'portals', track: 'all', featured: false, domain: 'foundit.in', extra: '-job -jobs', desc: 'Broad Indian corporate & tech profiles' },
+                { id: 'wellfound', name: 'Wellfound (AngelList)', category: 'portals', track: 'all', featured: false, domain: 'wellfound.com/u', desc: 'Startup engineers, founders & early GTM hires' },
+                { id: 'stackoverflow', name: 'Stack Overflow Users', category: 'tech', track: 'tech', featured: false, domain: 'stackoverflow.com/users', desc: 'High-signal developers by technical stack' },
+                { id: 'kaggle', name: 'Kaggle Data Scientists', category: 'tech', track: 'tech', featured: false, domain: 'kaggle.com', extra: '-competitions -datasets', desc: 'ML Engineers & Data Science practitioners' },
+                { id: 'dribbble', name: 'Dribbble Designers', category: 'tech', track: 'tech', featured: false, domain: 'dribbble.com', extra: '-jobs -shots', desc: 'Product, UI/UX & Brand designers' },
+                { id: 'behance', name: 'Behance Portfolios', category: 'tech', track: 'all', featured: false, domain: 'behance.net', extra: '-gallery', desc: 'Creative, Marketing & UI/UX portfolios' },
+                { id: 'medium', name: 'Medium Authors', category: 'social', track: 'all', featured: false, domain: 'medium.com/@', desc: 'Thought leaders, architects & PMs' },
+                { id: 'x_twitter', name: 'X / Twitter Bios', category: 'social', track: 'all', featured: false, domain: 'x.com', extra: '-inurl:status', desc: 'Passive builders, GTM & startup leaders' },
+                { id: 'reddit', name: 'Reddit Specialists', category: 'social', track: 'all', featured: false, domain: 'reddit.com/user', desc: 'Niche domain experts & engineers' },
+                { id: 'peerlist', name: 'Peerlist Profiles', category: 'tech', track: 'tech', featured: false, domain: 'peerlist.io', desc: 'Verified Indian tech & design portfolios' },
+                { id: 'cutshort', name: 'Cutshort Profiles', category: 'portals', track: 'tech', featured: false, domain: 'cutshort.io/profile', desc: 'Active Indian startup & product candidates' },
+                { id: 'glassdoor', name: 'About.me / Bio Pages', category: 'social', track: 'all', featured: false, domain: 'about.me', desc: 'Personal executive & consultant bios' },
+                { id: 'slideshare', name: 'SlideShare Speakers', category: 'social', track: 'nontech', featured: false, domain: 'slideshare.net', desc: 'Sales, Marketing & Strategy presenters' },
+                { id: 'gdocs_docx', name: 'Google Word Resumes', category: 'resumes', track: 'all', featured: false, domain: '', extra: '(inurl:resume OR intitle:cv) (filetype:docx OR filetype:doc)', desc: 'Direct downloadable Word resumes' },
+                { id: 'drive_cv', name: 'Public Google Drive CVs', category: 'resumes', track: 'all', featured: false, domain: 'drive.google.com', extra: '(resume OR cv)', desc: 'Publicly shared candidate resumes on Drive' }
+            ];
+
+            const state = {
+                track: 'all',
+                activeTab: 'xray',
+                category: 'all',
+                platformSearch: '',
+                precision: 'balanced', // strict | balanced | broad
+                showAllPlatforms: false,
+                nativeMode: 'naukri',
+                outreachChannel: 'linkedin',
+                splitIds: new Set(),
+
+                titles: ['Senior Frontend Engineer', 'Frontend Lead'],
+                mustSkills: ['React', 'TypeScript'],
+                bonusSkills: ['Next.js', 'GraphQL'],
+                locations: ['Bengaluru', 'Hyderabad'],
+                companies: [],
+                education: [],
+                exclusions: ['intern', 'fresher', 'jobs'],
+                minExp: '5',
+                maxExp: '9',
+                freshness: '',
+                indiaDomains: true,
+                emailBoost: false,
+                immediateBoost: false,
+
+                customSites: [],
+                presets: [],
+                matches: [],
+                screeningRatings: {},
+                lastRewrittenJd: ''
+            };
+
+            // =========================================================================
+            // 2. HELPERS (Toast, Progress, Clipboard, Storage)
+            // =========================================================================
+            let toastTimer = null;
+            function showToast(msg) {
+                const el = document.getElementById('toast');
+                const txt = document.getElementById('toastMsg');
+                if (!el || !txt) return;
+                txt.textContent = msg;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }, 2600);
+            }
+
+            function setLoading(isLoading) {
+                const bar = document.getElementById('topProgressBar');
+                if (!bar) return;
+                bar.classList.toggle('hidden', !isLoading);
+            }
+
+            function copyToClipboard(text, successMsg = 'Copied to clipboard!') {
+                if (!text) {
+                    showToast('Nothing to copy.');
+                    return;
+                }
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast('Copy failed.'));
+                    } else {
+                        showToast('Copy failed.');
+                    }
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            }
+
+            function flashButtonCopied(btn, originalText) {
+                if (!btn) return;
+                const prev = originalText || btn.textContent;
+                btn.textContent = 'Copied ✓';
+                setTimeout(() => { btn.textContent = prev; }, 1300);
+            }
+
+            function loadStorage() {
+                try {
+                    const savedPresets = JSON.parse(localStorage.getItem(STORAGE_KEYS.presets) || '[]');
+                    if (Array.isArray(savedPresets)) state.presets = savedPresets;
+                    const savedSites = JSON.parse(localStorage.getItem(STORAGE_KEYS.customSites) || '[]');
+                    if (Array.isArray(savedSites)) state.customSites = savedSites;
+                } catch (e) {
+                    console.warn('Storage unavailable:', e);
+                }
+            }
+
+            function saveStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(state.presets));
+                    localStorage.setItem(STORAGE_KEYS.customSites, JSON.stringify(state.customSites));
+                } catch (e) {
+                    console.warn('Could not save to localStorage:', e);
+                }
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function countWords(str) {
+                return (str || '').trim().split(/\s+/).filter(Boolean).length;
+            }
+
+            function quoteTerm(term, relax = false) {
+                const clean = term.trim().replace(/"/g, '');
+                if (!clean) return '';
+                if (relax && !clean.includes(' ')) return clean;
+                return clean.includes(' ') || !relax ? `"${clean}"` : clean;
+            }
+
+            // =========================================================================
+            // 3. BOOLEAN QUERY ENGINE
+            // =========================================================================
+            function expandLocations(locs, broadMode) {
+                const out = [];
+                locs.forEach(loc => {
+                    const key = loc.toLowerCase().trim();
+                    if (!broadMode && CITY_ALIASES[key]) {
+                        CITY_ALIASES[key].forEach(alias => {
+                            if (!out.includes(alias)) out.push(alias);
+                        });
+                    } else if (!out.includes(loc)) {
+                        out.push(loc);
+                    }
+                });
+                return out;
+            }
+
+            function buildCoreClause(options = {}) {
+                const precision = options.precision || state.precision;
+                const relaxQuotes = precision === 'broad';
+                const parts = [];
+
+                // Titles (OR)
+                if (state.titles.length) {
+                    const tList = options.coreOnly ? state.titles.slice(0, 2) : state.titles;
+                    const joined = tList.map(t => quoteTerm(t, relaxQuotes)).join(' OR ');
+                    parts.push(tList.length > 1 ? `(${joined})` : joined);
+                }
+
+                // Must-Have Skills (AND in strict/balanced, OR in broad)
+                if (state.mustSkills.length) {
+                    const sList = options.coreOnly ? state.mustSkills.slice(0, 3) : state.mustSkills;
+                    if (precision === 'broad') {
+                        const joined = sList.map(s => quoteTerm(s, true)).join(' OR ');
+                        parts.push(sList.length > 1 ? `(${joined})` : joined);
+                    } else if (precision === 'strict') {
+                        parts.push(sList.map(s => quoteTerm(s, false)).join(' AND '));
+                    } else {
+                        parts.push(sList.map(s => quoteTerm(s, false)).join(' '));
+                    }
+                }
+
+                // Bonus Skills (OR) — skipped in coreOnly
+                if (!options.coreOnly && state.bonusSkills.length && precision !== 'broad') {
+                    const bJoined = state.bonusSkills.map(b => quoteTerm(b, relaxQuotes)).join(' OR ');
+                    parts.push(state.bonusSkills.length > 1 ? `(${bJoined})` : bJoined);
+                }
+
+                // Locations
+                if (state.locations.length) {
+                    const locs = expandLocations(state.locations, precision === 'broad');
+                    const lJoined = locs.map(l => quoteTerm(l, relaxQuotes)).join(' OR ');
+                    parts.push(locs.length > 1 ? `(${lJoined})` : lJoined);
+                }
+
+                // Companies
+                if (!options.coreOnly && state.companies.length) {
+                    const cJoined = state.companies.map(c => quoteTerm(c, false)).join(' OR ');
+                    parts.push(state.companies.length > 1 ? `(${cJoined})` : cJoined);
+                }
+
+                // Education
+                if (!options.coreOnly && state.education.length) {
+                    const eJoined = state.education.map(e => quoteTerm(e, false)).join(' OR ');
+                    parts.push(state.education.length > 1 ? `(${eJoined})` : eJoined);
+                }
+
+                // Experience range
+                if (!options.coreOnly && state.minExp && state.maxExp) {
+                    parts.push(`"${state.minExp}..${state.maxExp} years"`);
+                }
+
+                // Boosts
+                if (!options.coreOnly && state.emailBoost) {
+                    parts.push('("@gmail.com" OR "@yahoo.com" OR "email")');
+                }
+                if (!options.coreOnly && state.immediateBoost) {
+                    parts.push('("immediate joiner" OR "30 days" OR "serving notice")');
+                }
+
+                // Exclusions
+                if (state.exclusions.length) {
+                    const exList = options.coreOnly ? state.exclusions.slice(0, 2) : state.exclusions;
+                    parts.push(exList.map(ex => `-${ex.includes(' ') ? `"${ex}"` : ex}`).join(' '));
+                }
+
+                return parts.filter(Boolean).join(' ');
+            }
+
+            function buildPlatformQuery(platform, options = {}) {
+                const domain = (state.indiaDomains && platform.indiaDomain) ? platform.indiaDomain : platform.domain;
+                const prefix = [];
+                if (domain) prefix.push(`site:${domain}`);
+                if (platform.extra) prefix.push(platform.extra);
+                const core = buildCoreClause(options);
+                return [...prefix, core].filter(Boolean).join(' ');
+            }
+
+            function buildSplitQueries(platform) {
+                const qA = buildPlatformQuery(platform, { coreOnly: true });
+                const domain = (state.indiaDomains && platform.indiaDomain) ? platform.indiaDomain : platform.domain;
+                const extraParts = [];
+                if (domain) extraParts.push(`site:${domain}`);
+                if (state.titles.length) extraParts.push(`(${state.titles.map(t => quoteTerm(t)).join(' OR ')})`);
+                if (state.bonusSkills.length) extraParts.push(`(${state.bonusSkills.map(b => quoteTerm(b)).join(' OR ')})`);
+                if (state.companies.length) extraParts.push(`(${state.companies.map(c => quoteTerm(c)).join(' OR ')})`);
+                if (state.locations.length) extraParts.push(`(${state.locations.slice(0, 2).map(l => quoteTerm(l)).join(' OR ')})`);
+                const qB = extraParts.join(' ');
+                return { qA, qB };
+            }
+
+            function buildNativeBoolean(mode) {
+                const parts = [];
+                if (state.titles.length) {
+                    parts.push(`(${state.titles.map(t => `"${t}"`).join(' OR ')})`);
+                }
+                if (state.mustSkills.length) {
+                    parts.push(`(${state.mustSkills.map(s => `"${s}"`).join(' AND ')})`);
+                }
+                if (state.bonusSkills.length) {
+                    parts.push(`(${state.bonusSkills.map(b => `"${b}"`).join(' OR ')})`);
+                }
+                if (mode !== 'naukri' && state.locations.length) {
+                    parts.push(`(${state.locations.map(l => `"${l}"`).join(' OR ')})`);
+                }
+                if (state.companies.length) {
+                    parts.push(`(${state.companies.map(c => `"${c}"`).join(' OR ')})`);
+                }
+                let joined = parts.join(' AND ');
+                if (state.exclusions.length) {
+                    const notOp = mode === 'linkedin' ? ' NOT ' : ' NOT ';
+                    joined += `${notOp}(${state.exclusions.map(e => `"${e}"`).join(' OR ')})`;
+                }
+                return joined || 'Add titles or skills to generate a Native Boolean string.';
+            }
+
+            function buildSearchUrl(engine, query) {
+                const q = encodeURIComponent(query);
+                if (engine === 'bing') {
+                    return `https://www.bing.com/search?q=${q}`;
+                }
+                if (engine === 'ddg') {
+                    const df = state.freshness ? `&df=${state.freshness}` : '';
+                    return `https://duckduckgo.com/?q=${q}${df}`;
+                }
+                const tbs = state.freshness ? `&tbs=qdr:${state.freshness}` : '';
+                return `https://www.google.com/search?q=${q}${tbs}`;
+            }
+
+            // =========================================================================
+            // 4. JD PARSER & UNIVERSAL FILE READER
+            // =========================================================================
+            function parseJDText(text) {
+                if (!text || !text.trim()) {
+                    showToast('Paste or upload a Job Description first.');
+                    return;
+                }
+                const lower = text.toLowerCase();
+
+                // Extract titles
+                const titleDict = [
+                    'Senior Frontend Engineer', 'Frontend Engineer', 'Frontend Lead', 'Staff Software Engineer',
+                    'Full Stack Engineer', 'Backend Engineer', 'DevOps Engineer', 'Engineering Manager',
+                    'Data Scientist', 'Machine Learning Engineer', 'Product Manager', 'UI/UX Designer',
+                    'Enterprise Account Executive', 'Account Executive', 'B2B Sales Manager', 'Sales Manager',
+                    'Customer Success Manager', 'Business Development Manager', 'HR Business Partner',
+                    'Talent Acquisition Lead', 'Chartered Accountant', 'Finance Manager', 'Operations Manager'
+                ];
+                const foundTitles = titleDict.filter(t => lower.includes(t.toLowerCase()));
+                const roleLine = text.match(/(?:role|title|position)\s*[:\-]\s*([^\n]+)/i);
+                if (roleLine && roleLine[1]) {
+                    roleLine[1].split(/[\/,|]/).map(s => s.trim()).filter(Boolean).forEach(t => {
+                        if (!foundTitles.includes(t) && t.length < 48) foundTitles.unshift(t);
+                    });
+                }
+
+                // Extract skills
+                const skillDict = [
+                    'React', 'TypeScript', 'JavaScript', 'Next.js', 'Node.js', 'Python', 'Java', 'Go',
+                    'AWS', 'Azure', 'GCP', 'Kubernetes', 'Docker', 'GraphQL', 'REST APIs', 'SQL', 'PostgreSQL',
+                    'MongoDB', 'Tailwind CSS', 'Microfrontends', 'Microservices', 'Terraform', 'Figma',
+                    'Enterprise Sales', 'B2B SaaS', 'Pipeline Management', 'Consultative Selling', 'Salesforce',
+                    'HubSpot', 'Strategic Partnerships', 'Key Account Management', 'Renewal Sales', 'Financial Modeling',
+                    'P&L Management', 'Stakeholder Management', 'Recruitment', 'SAP', 'Excel'
+                ];
+                const foundSkills = skillDict.filter(s => lower.includes(s.toLowerCase()));
+
+                // Extract locations
+                const cityDict = ['Bengaluru', 'Bangalore', 'Hyderabad', 'Mumbai', 'Pune', 'Gurugram', 'Gurgaon', 'Noida', 'Delhi', 'Chennai', 'Kolkata', 'Remote'];
+                const foundLocs = cityDict.filter(c => lower.includes(c.toLowerCase()));
+
+                // Extract companies
+                const compDict = ['Swiggy', 'Razorpay', 'Atlassian', 'Flipkart', 'CRED', 'Zoho', 'Freshworks', 'Salesforce', 'Darwinbox', 'HubSpot', 'Google', 'Amazon', 'Microsoft', 'Zomato', 'PhonePe'];
+                const foundComps = compDict.filter(c => lower.includes(c.toLowerCase()));
+
+                // Extract experience range
+                const expMatch = text.match(/(\d{1,2})\s*(?:\-|to)\s*(\d{1,2})\s*(?:\+)?\s*(?:yrs|years)/i);
+                if (expMatch) {
+                    state.minExp = expMatch[1];
+                    state.maxExp = expMatch[2];
+                    const minEl = document.getElementById('minExpInput');
+                    const maxEl = document.getElementById('maxExpInput');
+                    if (minEl) minEl.value = state.minExp;
+                    if (maxEl) maxEl.value = state.maxExp;
+                }
+
+                // Extract education
+                const eduDict = ['IIT', 'NIT', 'IIM', 'MBA', 'B.Tech', 'CA'];
+                const foundEdu = eduDict.filter(e => new RegExp(`\\b${e.replace('.', '\\.')}\\b`, 'i').test(text));
+
+                if (foundTitles.length) state.titles = [...new Set(foundTitles)].slice(0, 4);
+                if (foundSkills.length) {
+                    state.mustSkills = foundSkills.slice(0, 4);
+                    state.bonusSkills = foundSkills.slice(4, 8);
+                }
+                if (foundLocs.length) state.locations = [...new Set(foundLocs)].slice(0, 4);
+                if (foundComps.length) state.companies = [...new Set(foundComps)].slice(0, 5);
+                if (foundEdu.length) state.education = [...new Set(foundEdu)].slice(0, 3);
+
+                renderAllChips();
+                renderResults();
+                renderScreening();
+                renderMarketSnapshot();
+                showToast('JD parsed & synonyms expanded across all 21 portals!');
+            }
+
+            async function extractTextFromFile(file) {
+                const name = file.name.toLowerCase();
+                if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.rtf') || name.endsWith('.svg')) {
+                    const raw = await file.text();
+                    return raw.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                }
+                if (name.endsWith('.docx') && window.mammoth) {
+                    const buf = await file.arrayBuffer();
+                    const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+                    return res.value || '';
+                }
+                if (name.endsWith('.pdf') && window.pdfjsLib) {
+                    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const buf = await file.arrayBuffer();
+                    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+                    let fullText = '';
+                    const pages = Math.min(pdf.numPages, 6);
+                    for (let i = 1; i <= pages; i++) {
+                        const page = await pdf.getPage(i);
+                        const content = await page.getTextContent();
+                        fullText += content.items.map(it => it.str).join(' ') + '\n';
+                    }
+                    return fullText.trim();
+                }
+                // Fallback for binary/image files
+                return await file.text();
+            }
+
+            async function handleJdFileUpload(file) {
+                if (!file) return;
+                const statusEl = document.getElementById('jdFileStatus');
+                setLoading(true);
+                if (statusEl) {
+                    statusEl.textContent = `Reading ${file.name}...`;
+                    statusEl.classList.remove('hidden');
+                }
+                try {
+                    const extracted = await extractTextFromFile(file);
+                    const cleaned = (extracted || '').replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim();
+                    if (cleaned.length < 25) {
+                        if (statusEl) statusEl.textContent = `Loaded ${file.name}. If it's a scanned image, paste text into the box below.`;
+                        showToast('File loaded—paste text if it is a scanned image.');
+                    } else {
+                        document.getElementById('jdTextarea').value = cleaned.slice(0, 6000);
+                        if (statusEl) statusEl.textContent = `Parsed ${file.name} (${cleaned.length} chars)`;
+                        parseJDText(cleaned);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    if (statusEl) statusEl.textContent = `Could not parse ${file.name}. Please paste the JD text below.`;
+                    showToast('Could not read file format directly—paste JD text instead.');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            // =========================================================================
+            // 5. RENDERING: CHIPS, IDEAS, MANDATE BAR, X-RAY CARDS
+            // =========================================================================
+            function renderChipGroup(containerId, stateKey, colorClass) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                const items = state[stateKey] || [];
+                container.innerHTML = items.map((item, idx) => `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${colorClass}">
+                        <span>${escapeHtml(item)}</span>
+                        <button type="button" data-remove-key="${stateKey}" data-remove-idx="${idx}" class="hover:opacity-70 font-bold ml-0.5" aria-label="Remove ${escapeHtml(item)}">×</button>
+                    </span>
+                `).join('');
+            }
+
+            function renderQuickIdeas() {
+                const pack = TRACK_IDEAS[state.track] || TRACK_IDEAS.all;
+                const titleBox = document.getElementById('titleIdeas');
+                const mustBox = document.getElementById('mustIdeas');
+
+                if (titleBox) {
+                    titleBox.innerHTML = pack.titles
+                        .filter(t => !state.titles.includes(t))
+                        .slice(0, 4)
+                        .map(t => `<button type="button" data-idea-key="titles" data-idea-val="${escapeHtml(t)}" class="idea-pill px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#FAF8F1] hover:bg-[#EAE2B7] text-[#003049] border border-[#003049]/12">+ ${escapeHtml(t)}</button>`)
+                        .join('');
+                }
+                if (mustBox) {
+                    mustBox.innerHTML = pack.must
+                        .filter(m => !state.mustSkills.includes(m))
+                        .slice(0, 5)
+                        .map(m => `<button type="button" data-idea-key="mustSkills" data-idea-val="${escapeHtml(m)}" class="idea-pill px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#FAF8F1] hover:bg-[#FCBF49]/40 text-[#003049] border border-[#003049]/12">+ ${escapeHtml(m)}</button>`)
+                        .join('');
+                }
+
+                // Dynamic placeholders
+                const tIn = document.getElementById('titleInput');
+                const mIn = document.getElementById('mustSkillInput');
+                const bIn = document.getElementById('bonusSkillInput');
+                if (tIn) tIn.placeholder = pack.placeholders.title;
+                if (mIn) mIn.placeholder = pack.placeholders.must;
+                if (bIn) bIn.placeholder = pack.placeholders.bonus;
+            }
+
+            function updateActiveFiltersCount() {
+                let count = 0;
+                if (state.bonusSkills.length) count++;
+                if (state.companies.length) count++;
+                if (state.education.length) count++;
+                if (state.exclusions.length) count++;
+                if (state.minExp || state.maxExp) count++;
+                if (state.freshness) count++;
+                if (state.emailBoost) count++;
+                if (state.immediateBoost) count++;
+                const badge = document.getElementById('activeFiltersBadge');
+                if (badge) badge.textContent = `${count} active`;
+            }
+
+            function renderAllChips() {
+                renderChipGroup('titlesChips', 'titles', 'bg-[#003049] text-white');
+                renderChipGroup('mustSkillsChips', 'mustSkills', 'bg-[#F77F00] text-white');
+                renderChipGroup('locationsChips', 'locations', 'bg-[#FCBF49]/45 text-[#003049] border border-[#F77F00]/30');
+                renderChipGroup('bonusSkillsChips', 'bonusSkills', 'bg-[#EAE2B7] text-[#003049]');
+                renderChipGroup('companiesChips', 'companies', 'bg-[#003049]/10 text-[#003049]');
+                renderChipGroup('educationChips', 'education', 'bg-[#003049]/10 text-[#003049]');
+                renderChipGroup('exclusionsChips', 'exclusions', 'bg-[#D62828]/12 text-[#D62828] border border-[#D62828]/25');
+                renderQuickIdeas();
+                updateActiveFiltersCount();
+                updatePlainEnglishBanner();
+            }
+
+            function updatePlainEnglishBanner() {
+                const el = document.getElementById('plainEnglishSummary');
+                const tag = document.getElementById('mandatePrecisionTag');
+                if (tag) {
+                    tag.textContent = state.precision.charAt(0).toUpperCase() + state.precision.slice(1);
+                }
+                if (!el) return;
+                const titles = state.titles.length ? state.titles.join(' / ') : 'any matching role';
+                const skills = state.mustSkills.length ? state.mustSkills.join(state.precision === 'broad' ? ' or ' : ' + ') : 'core skills';
+                const locs = state.locations.length ? ` in ${state.locations.join(', ')}` : '';
+                const exp = (state.minExp && state.maxExp) ? ` (${state.minExp}–${state.maxExp} yrs)` : '';
+                el.innerHTML = `Finding <strong>${escapeHtml(titles)}</strong> with <strong>${escapeHtml(skills)}</strong>${escapeHtml(locs)}${escapeHtml(exp)}.`;
+            }
+
+            function getFilteredPlatforms() {
+                const all = [...DEFAULT_PLATFORMS, ...state.customSites];
+                return all.filter(p => {
+                    if (state.track !== 'all' && p.track !== 'all' && p.track !== state.track) return false;
+                    if (state.category !== 'all' && p.category !== state.category) return false;
+                    if (state.platformSearch) {
+                        const q = state.platformSearch.toLowerCase();
+                        if (!p.name.toLowerCase().includes(q) && !(p.domain || '').toLowerCase().includes(q)) return false;
+                    }
+                    return true;
+                });
+            }
+
+            function renderResults() {
+                const container = document.getElementById('resultsContainer');
+                const showMoreWrap = document.getElementById('showMoreWrapper');
+                const showMoreBtn = document.getElementById('toggleShowAllPlatformsBtn');
+                const nativeBox = document.getElementById('nativeBooleanBox');
+                const tabCount = document.getElementById('tabCountXray');
+
+                if (nativeBox) nativeBox.value = buildNativeBoolean(state.nativeMode);
+
+                const filtered = getFilteredPlatforms();
+                if (tabCount) tabCount.textContent = String(filtered.length);
+
+                const shouldSlice = state.category === 'all' && !state.platformSearch && !state.showAllPlatforms && filtered.length > 4;
+                const visible = shouldSlice ? filtered.slice(0, 4) : filtered;
+
+                if (showMoreWrap && showMoreBtn) {
+                    if (state.category === 'all' && !state.platformSearch && filtered.length > 4) {
+                        showMoreWrap.classList.remove('hidden');
+                        showMoreBtn.textContent = state.showAllPlatforms
+                            ? 'Show Top 4 Essential Platforms ↑'
+                            : `Explore ${filtered.length - 4} More Platforms ↓`;
+                    } else {
+                        showMoreWrap.classList.add('hidden');
+                    }
+                }
+
+                if (!container) return;
+                if (!visible.length) {
+                    container.innerHTML = `<div class="ui-card p-8 text-center text-xs text-[#4D6273]">No platforms match your current filter. Try clearing the search box or switching to <strong>All</strong>.</div>`;
+                    return;
+                }
+
+                const catBorder = {
+                    portals: 'border-l-[#003049]',
+                    tech: 'border-l-[#F77F00]',
+                    social: 'border-l-[#FCBF49]',
+                    resumes: 'border-l-[#D62828]',
+                    custom: 'border-l-[#D62828]'
+                };
+
+                container.innerHTML = visible.map(p => {
+                    const query = buildPlatformQuery(p);
+                    const words = countWords(query);
+                    const overLimit = words > 32;
+                    const isSplit = state.splitIds.has(p.id);
+                    const split = isSplit ? buildSplitQueries(p) : null;
+                    const accentClass = catBorder[p.category] || 'border-l-[#003049]';
+
+                    const customDeleteBtn = p.isCustom
+                        ? `<button type="button" data-del-custom="${escapeHtml(p.id)}" class="text-[11px] font-bold text-[#D62828] hover:underline ml-2">Remove</button>`
+                        : '';
+
+                    const bodyHtml = !isSplit ? `
+                        <textarea rows="2" class="platform-query-box ui-input font-mono-code text-[11px] leading-relaxed bg-[#FAF8F1] py-2">${escapeHtml(query)}</textarea>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <a href="${buildSearchUrl('google', query)}" target="_blank" rel="noopener noreferrer" class="launch-google-link ui-btn ui-btn-accent px-3.5 py-2 text-xs">
+                                    Open in Google ↗
+                                </a>
+                                <button type="button" class="copy-card-btn ui-btn ui-btn-primary px-3 py-2 text-xs">
+                                    Copy X-Ray
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] font-bold">
+                                <a href="${buildSearchUrl('bing', query)}" target="_blank" rel="noopener noreferrer" class="launch-bing-link text-[#003049] hover:text-[#F77F00]">Bing ↗</a>
+                                <span class="text-[#003049]/25">•</span>
+                                <a href="${buildSearchUrl('ddg', query)}" target="_blank" rel="noopener noreferrer" class="launch-ddg-link text-[#003049] hover:text-[#F77F00]">DDG ↗</a>
+                                <span class="text-[#003049]/25">•</span>
+                                <button type="button" data-card-outreach="${escapeHtml(p.id)}" class="text-[#D62828] hover:underline">Outreach →</button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="p-2.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 space-y-2">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-[#003049]">
+                                    <span>Query A (Core)</span>
+                                    <span>${countWords(split.qA)}w</span>
+                                </div>
+                                <textarea rows="2" class="ui-input font-mono-code text-[11px] bg-white py-1.5">${escapeHtml(split.qA)}</textarea>
+                                <div class="flex gap-1.5">
+                                    <a href="${buildSearchUrl('google', split.qA)}" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-accent px-2.5 py-1 text-[11px]">Google A ↗</a>
+                                    <button type="button" data-copy-raw="${escapeHtml(split.qA)}" class="copy-raw-btn ui-btn ui-btn-soft px-2.5 py-1 text-[11px]">Copy A</button>
+                                </div>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 space-y-2">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-[#003049]">
+                                    <span>Query B (Extended)</span>
+                                    <span>${countWords(split.qB)}w</span>
+                                </div>
+                                <textarea rows="2" class="ui-input font-mono-code text-[11px] bg-white py-1.5">${escapeHtml(split.qB)}</textarea>
+                                <div class="flex gap-1.5">
+                                    <a href="${buildSearchUrl('google', split.qB)}" target="_blank" rel="noopener noreferrer" class="ui-btn ui-btn-accent px-2.5 py-1 text-[11px]">Google B ↗</a>
+                                    <button type="button" data-copy-raw="${escapeHtml(split.qB)}" class="copy-raw-btn ui-btn ui-btn-soft px-2.5 py-1 text-[11px]">Copy B</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    return `
+                        <article class="ui-card border-l-4 ${accentClass} p-4 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-sm font-extrabold text-[#003049]">${escapeHtml(p.name)}</h3>
+                                        ${p.featured ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#FCBF49]/40 text-[#003049]">Top Pick</span>' : ''}
+                                        ${customDeleteBtn}
+                                    </div>
+                                    <p class="text-[11px] text-[#4D6273]">${escapeHtml(p.desc || p.domain)}</p>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${overLimit ? 'bg-[#D62828] text-white' : 'bg-[#EAE2B7] text-[#003049]'}">
+                                        ${words}/32w
+                                    </span>
+                                    <button type="button" data-split-id="${escapeHtml(p.id)}" class="split-toggle-btn px-2 py-0.5 rounded-lg text-[10px] font-bold border border-[#003049]/20 text-[#003049] hover:bg-[#FAF8F1]">
+                                        ${isSplit ? 'Merge' : 'Split A/B'}
+                                    </button>
+                                </div>
+                            </div>
+                            ${bodyHtml}
+                        </article>
+                    `;
+                }).join('');
+
+                // Bind dynamic card controls
+                container.querySelectorAll('.platform-query-box').forEach(ta => {
+                    ta.addEventListener('input', () => {
+                        const card = ta.closest('article');
+                        const val = ta.value;
+                        const g = card.querySelector('.launch-google-link');
+                        const b = card.querySelector('.launch-bing-link');
+                        const d = card.querySelector('.launch-ddg-link');
+                        if (g) g.href = buildSearchUrl('google', val);
+                        if (b) b.href = buildSearchUrl('bing', val);
+                        if (d) d.href = buildSearchUrl('ddg', val);
+                    });
+                });
+
+                container.querySelectorAll('.copy-card-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ta = btn.closest('article').querySelector('.platform-query-box');
+                        if (ta) {
+                            copyToClipboard(ta.value, 'X-Ray string copied!');
+                            flashButtonCopied(btn, 'Copy X-Ray');
+                        }
+                    });
+                });
+
+                container.querySelectorAll('.copy-raw-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        copyToClipboard(btn.getAttribute('data-copy-raw'), 'Split query copied!');
+                        flashButtonCopied(btn);
+                    });
+                });
+
+                container.querySelectorAll('.split-toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-split-id');
+                        if (state.splitIds.has(id)) state.splitIds.delete(id);
+                        else state.splitIds.add(id);
+                        renderResults();
+                    });
+                });
+
+                container.querySelectorAll('[data-del-custom]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-del-custom');
+                        state.customSites = state.customSites.filter(s => s.id !== id);
+                        saveStorage();
+                        renderResults();
+                        showToast('Custom site removed.');
+                    });
+                });
+
+                container.querySelectorAll('[data-card-outreach]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const pid = btn.getAttribute('data-card-outreach');
+                        state.outreachChannel = pid === 'linkedin' ? 'linkedin' : (pid.includes('gdocs') ? 'email' : 'linkedin');
+                        updateChannelButtons();
+                        switchWorkspaceTab('outreach');
+                        generateOutreachMessage();
+                    });
+                });
+            }
+
+            // =========================================================================
+            // 6. OUTREACH, SCREENING, MATCH MATRIX, MARKET INTEL, PRESETS
+            // =========================================================================
+            function updateChannelButtons() {
+                document.querySelectorAll('.channel-btn').forEach(b => {
+                    const active = b.getAttribute('data-channel') === state.outreachChannel;
+                    b.className = `channel-btn px-3 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-[#003049] text-white' : 'bg-[#FAF8F1] text-[#003049]'}`;
+                });
+            }
+
+            function generateOutreachMessage() {
+                const cand = (document.getElementById('outreachCandidateName')?.value || '').trim() || 'there';
+                const rec = (document.getElementById('outreachRecruiterName')?.value || '').trim() || 'Talent Team';
+                const tone = document.getElementById('outreachTone')?.value || 'warm';
+                const role = state.titles[0] || 'this opportunity';
+                const skills = state.mustSkills.slice(0, 3).join(', ') || 'your core domain';
+                const loc = state.locations[0] || 'India / Hybrid';
+
+                let msg = '';
+                if (state.outreachChannel === 'whatsapp') {
+                    msg = `Hi ${cand}, hope you're doing well! I'm ${rec}.\n\nCame across your profile and loved your background in ${skills}. We're hiring for a ${role} role (${loc}) with strong ownership and competitive compensation.\n\nWould you be open to a quick 5-min chat this week?`;
+                } else if (state.outreachChannel === 'email') {
+                    msg = `Subject: ${role} (${loc}) — Quick conversation?\n\nHi ${cand},\n\nI came across your profile while searching for specialists in ${skills} and was impressed by your trajectory.\n\nWe are hiring a ${role} in ${loc} (${state.minExp || '4'}+ yrs experience). ${tone === 'executive' ? 'This is a high-impact mandate reporting directly to leadership.' : 'The team is scaling fast and offers great scope, flexibility, and compensation.'}\n\nOpen to a brief 10-minute introductory call later this week?\n\nBest regards,\n${rec}`;
+                } else {
+                    msg = `Hi ${cand},\n\nI noticed your work with ${skills} and wanted to reach out personally.\n\nWe're looking for a ${role} (${loc}) to take on a key mandate. ${tone === 'direct' ? 'Happy to share the JD and compensation band upfront if you are exploring.' : 'Your experience stood out immediately—would love to share more details.'}\n\nOpen to connecting for a quick chat?\n\nBest,\n${rec}`;
+                }
+
+                const out = document.getElementById('outreachOutput');
+                if (out) out.value = msg;
+            }
+
+            function renderScreening() {
+                const container = document.getElementById('screeningList');
+                if (!container) return;
+                const role = state.titles[0] || 'the target role';
+                const s1 = state.mustSkills[0] || 'core architecture';
+                const s2 = state.mustSkills[1] || 'execution';
+                const loc = state.locations[0] || 'the target location';
+
+                const questions = [
+                    {
+                        id: 'q1',
+                        q: `Walk me through a high-impact project where you owned ${s1} end-to-end as a ${role}.`,
+                        green: 'Clear ownership, measurable metrics, explains trade-offs calmly.',
+                        red: 'Vague "we did it" answers with no personal contribution or outcome.'
+                    },
+                    {
+                        id: 'q2',
+                        q: `What was the toughest bottleneck or failure you faced using ${s2}, and how did you resolve it?`,
+                        green: 'Structured debugging/problem-solving and lessons institutionalized.',
+                        red: 'Blames teammates or cannot articulate root cause.'
+                    },
+                    {
+                        id: 'q3',
+                        q: `How do you prioritize competing stakeholder demands when timelines are tight?`,
+                        green: 'Uses impact vs. effort frameworks and proactive communication.',
+                        red: 'Reactive execution without pushing back or aligning expectations.'
+                    },
+                    {
+                        id: 'q4',
+                        q: `What is your current notice period, buyout flexibility, and preference for ${loc} (hybrid/onsite)?`,
+                        green: 'Transparent notice timeline, realistic buyout/relocation plan.',
+                        red: 'Unclear notice terms or misaligned work-mode expectations.'
+                    },
+                    {
+                        id: 'q5',
+                        q: `What are your current and expected CTC (fixed vs. variable), and are you holding any active offers?`,
+                        green: 'Market-aligned expectations and clear decision criteria.',
+                        red: 'Unrealistic hike expectation without supporting scope.'
+                    }
+                ];
+
+                container.innerHTML = questions.map((item, idx) => {
+                    const current = state.screeningRatings[item.id] || '';
+                    return `
+                        <div class="p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 space-y-2">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <p class="text-xs font-bold text-[#003049] flex-1">Q${idx + 1}. ${escapeHtml(item.q)}</p>
+                                <div class="flex gap-1 shrink-0">
+                                    ${['Strong', 'Maybe', 'No'].map(r => `
+                                        <button type="button" data-rate-q="${item.id}" data-rate-val="${r}" class="rate-btn px-2 py-0.5 rounded text-[10px] font-bold border ${current === r ? 'bg-[#003049] text-white border-[#003049]' : 'bg-white text-[#003049] border-[#003049]/20'}">${r}</button>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                                <div class="p-2 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200"><strong>Green Flag:</strong> ${escapeHtml(item.green)}</div>
+                                <div class="p-2 rounded-lg bg-red-50 text-red-900 border border-red-200"><strong>Red Flag:</strong> ${escapeHtml(item.red)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.querySelectorAll('.rate-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.screeningRatings[btn.getAttribute('data-rate-q')] = btn.getAttribute('data-rate-val');
+                        renderScreening();
+                    });
+                });
+            }
+
+            function scoreResumeAgainstMandate(name, text) {
+                const lower = (text || '').toLowerCase();
+                const allTargets = [...state.mustSkills, ...state.bonusSkills];
+                const matched = allTargets.filter(s => lower.includes(s.toLowerCase()));
+                const missing = state.mustSkills.filter(s => !lower.includes(s.toLowerCase()));
+                const titleHit = state.titles.some(t => lower.includes(t.toLowerCase()));
+                const locHit = !state.locations.length || state.locations.some(l => lower.includes(l.toLowerCase()));
+
+                let score = 45;
+                if (state.mustSkills.length) {
+                    const mustMatched = state.mustSkills.filter(s => lower.includes(s.toLowerCase())).length;
+                    score = Math.round((mustMatched / state.mustSkills.length) * 65);
+                }
+                if (titleHit) score += 18;
+                if (locHit) score += 7;
+                if (state.bonusSkills.length) {
+                    const bonusHit = state.bonusSkills.filter(b => lower.includes(b.toLowerCase())).length;
+                    score += Math.min(10, bonusHit * 5);
+                }
+                score = Math.max(15, Math.min(98, score));
+
+                const flags = [];
+                if (missing.length) flags.push(`Missing core: ${missing.join(', ')}`);
+                if (!titleHit) flags.push('Exact target title not mentioned');
+                if (!locHit) flags.push('Target location not found');
+                if (!flags.length) flags.push('Strong alignment across skills & title');
+
+                return {
+                    id: Date.now() + Math.random(),
+                    name: name || 'Candidate',
+                    score,
+                    matched,
+                    missing,
+                    flags
+                };
+            }
+
+            function renderMatchMatrix() {
+                const container = document.getElementById('matchMatrixContainer');
+                if (!container) return;
+                if (!state.matches.length) {
+                    container.innerHTML = `<div class="text-center py-8 text-xs text-[#4D6273] bg-[#FAF8F1] rounded-xl border border-[#003049]/10">No resumes scored yet. Upload 1–5 resumes above to build a ranked Hiring Manager matrix.</div>`;
+                    return;
+                }
+                const sorted = [...state.matches].sort((a, b) => b.score - a.score);
+                container.innerHTML = `
+                    <div class="overflow-x-auto rounded-xl border border-[#003049]/15">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-[#003049] text-white">
+                                <tr>
+                                    <th class="px-3 py-2.5">Rank &amp; Candidate</th>
+                                    <th class="px-3 py-2.5">Match %</th>
+                                    <th class="px-3 py-2.5">Matched Skills</th>
+                                    <th class="px-3 py-2.5">Red Flags / Gaps</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-[#003049]/10 bg-white">
+                                ${sorted.map((m, i) => `
+                                    <tr>
+                                        <td class="px-3 py-2.5 font-bold text-[#003049]">#${i + 1} ${escapeHtml(m.name)}</td>
+                                        <td class="px-3 py-2.5">
+                                            <span class="px-2 py-0.5 rounded-full font-extrabold ${m.score >= 75 ? 'bg-emerald-100 text-emerald-800' : m.score >= 55 ? 'bg-[#FCBF49]/40 text-[#003049]' : 'bg-red-100 text-[#D62828]'}">${m.score}%</span>
+                                        </td>
+                                        <td class="px-3 py-2.5 text-[#0F2537]">${m.matched.length ? escapeHtml(m.matched.join(', ')) : '—'}</td>
+                                        <td class="px-3 py-2.5 text-[#D62828]">${escapeHtml(m.flags.join(' • '))}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            function renderMarketSnapshot() {
+                const container = document.getElementById('marketSnapshotBody');
+                if (!container) return;
+                const role = state.titles[0] || 'Senior Specialist';
+                const city = state.locations[0] || 'Bengaluru / India';
+                const minE = parseInt(state.minExp, 10) || 4;
+                const lowLpa = Math.max(8, Math.round(minE * 3.2));
+                const highLpa = Math.round(lowLpa * 1.55);
+                const isNonTech = state.track === 'nontech';
+
+                const firms = isNonTech
+                    ? ['Zoho', 'Freshworks', 'Salesforce', 'Darwinbox', 'HubSpot', 'Razorpay']
+                    : ['Atlassian', 'Razorpay', 'Swiggy', 'CRED', 'Microsoft', 'Flipkart'];
+                const trending = isNonTech
+                    ? ['AI Sales Copilot', 'RevOps', 'MEDDPICC', 'Multi-threading', 'Enterprise Expansion']
+                    : ['Next.js 15', 'AI Agents / LLMs', 'System Design', 'TypeScript', 'Cloud FinOps'];
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                            <span class="text-[11px] font-bold text-[#4D6273]">Estimated India Band</span>
+                            <p class="text-lg font-extrabold text-[#003049] mt-1">₹${lowLpa} – ₹${highLpa} LPA</p>
+                            <p class="text-[11px] text-[#4D6273]">${escapeHtml(role)} • ${escapeHtml(city)}</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                            <span class="text-[11px] font-bold text-[#4D6273]">Typical Notice Period</span>
+                            <p class="text-lg font-extrabold text-[#F77F00] mt-1">30 – 60 Days</p>
+                            <p class="text-[11px] text-[#4D6273]">Offer-drop risk rises past 60d</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                            <span class="text-[11px] font-bold text-[#4D6273]">Talent Supply Signal</span>
+                            <p class="text-lg font-extrabold text-[#D62828] mt-1">Competitive</p>
+                            <p class="text-[11px] text-[#4D6273]">Use Passive X-Ray + Direct Outreach</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 class="text-xs font-bold text-[#003049]">Top Hiring Competitors <span class="font-normal text-[#4D6273]">(click to add to Target Companies)</span></h3>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${firms.map(f => `<button type="button" data-market-company="${escapeHtml(f)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#003049]/10 hover:bg-[#003049] hover:text-white text-[#003049] transition-colors">+ ${escapeHtml(f)}</button>`).join('')}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h3 class="text-xs font-bold text-[#003049]">Trending Skills <span class="font-normal text-[#4D6273]">(click to add to Bonus Skills)</span></h3>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${trending.map(s => `<button type="button" data-market-skill="${escapeHtml(s)}" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#FCBF49]/40 hover:bg-[#F77F00] hover:text-white text-[#003049] transition-colors">+ ${escapeHtml(s)}</button>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                container.querySelectorAll('[data-market-company]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-market-company');
+                        if (!state.companies.includes(val)) {
+                            state.companies.push(val);
+                            renderAllChips();
+                            renderResults();
+                            showToast(`Added ${val} to Target Companies!`);
+                        }
+                    });
+                });
+
+                container.querySelectorAll('[data-market-skill]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const val = btn.getAttribute('data-market-skill');
+                        if (!state.bonusSkills.includes(val)) {
+                            state.bonusSkills.push(val);
+                            renderAllChips();
+                            renderResults();
+                            showToast(`Added ${val} to Bonus Skills!`);
+                        }
+                    });
+                });
+            }
+
+            function renderPresets() {
+                const list = document.getElementById('presetsList');
+                const countBadge = document.getElementById('tabCountPresets');
+                if (countBadge) countBadge.textContent = String(state.presets.length);
+                if (!list) return;
+
+                if (!state.presets.length) {
+                    list.innerHTML = `<div class="text-center py-6 text-xs text-[#4D6273] bg-[#FAF8F1] rounded-xl border border-[#003049]/10">No presets saved yet. Save your current mandate above for 1-click reuse.</div>`;
+                    return;
+                }
+
+                list.innerHTML = state.presets.map(pr => `
+                    <div class="p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-[#003049]">${escapeHtml(pr.name)}</h4>
+                            <p class="text-[11px] text-[#4D6273]">${escapeHtml((pr.titles || []).join(', '))} • ${escapeHtml((pr.locations || []).join(', '))}</p>
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" data-load-preset="${pr.id}" class="ui-btn ui-btn-primary px-3 py-1 text-[11px]">Load</button>
+                            <button type="button" data-del-preset="${pr.id}" class="ui-btn ui-btn-soft px-2.5 py-1 text-[11px] text-[#D62828]">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                list.querySelectorAll('[data-load-preset]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = Number(btn.getAttribute('data-load-preset'));
+                        const found = state.presets.find(p => p.id === id);
+                        if (!found) return;
+                        state.titles = [...(found.titles || [])];
+                        state.mustSkills = [...(found.mustSkills || [])];
+                        state.bonusSkills = [...(found.bonusSkills || [])];
+                        state.locations = [...(found.locations || [])];
+                        state.companies = [...(found.companies || [])];
+                        state.education = [...(found.education || [])];
+                        state.exclusions = [...(found.exclusions || [])];
+                        state.freshness = found.freshness || '';
+                        renderAllChips();
+                        renderResults();
+                        switchWorkspaceTab('xray');
+                        showToast(`Loaded preset: ${found.name}`);
+                    });
+                });
+
+                list.querySelectorAll('[data-del-preset]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = Number(btn.getAttribute('data-del-preset'));
+                        state.presets = state.presets.filter(p => p.id !== id);
+                        saveStorage();
+                        renderPresets();
+                        showToast('Preset deleted.');
+                    });
+                });
+            }
+
+            // =========================================================================
+            // 7. MODALS: CTC CALCULATOR, HM BRIEF, JD AUDITOR, BOOLEAN DEBUGGER
+            // =========================================================================
+            function computeCtc() {
+                const cur = parseFloat(document.getElementById('ctcCurrent')?.value) || 0;
+                const exp = parseFloat(document.getElementById('ctcExpected')?.value) || 0;
+                const varPct = parseFloat(document.getElementById('ctcVariablePct')?.value) || 0;
+                const days = parseFloat(document.getElementById('ctcBuyoutDays')?.value) || 0;
+
+                const hikePct = cur > 0 ? (((exp - cur) / cur) * 100).toFixed(1) : '0.0';
+                const fixedLpa = (exp * (1 - varPct / 100)).toFixed(2);
+                const varLpa = (exp * (varPct / 100)).toFixed(2);
+                const approxTaxRate = exp > 24 ? 0.24 : exp > 15 ? 0.17 : exp > 12 ? 0.10 : 0.04;
+                const monthlyInHand = Math.round(((parseFloat(fixedLpa) * 100000) * (1 - approxTaxRate)) / 12);
+                const buyoutGross = Math.round(((cur * 100000) / 365) * days);
+                const buyoutBasic = Math.round(buyoutGross * 0.45);
+
+                const box = document.getElementById('ctcResultsBox');
+                if (box) {
+                    box.innerHTML = `
+                        <div class="p-2.5 bg-white rounded-lg border border-[#003049]/10">
+                            <span class="text-[10px] font-bold text-[#4D6273]">Hike Percentage</span>
+                            <p class="text-base font-extrabold text-[#F77F00]">+${hikePct}%</p>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-[#003049]/10">
+                            <span class="text-[10px] font-bold text-[#4D6273]">Est. Monthly In-Hand</span>
+                            <p class="text-base font-extrabold text-[#003049]">₹${monthlyInHand.toLocaleString('en-IN')}</p>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-[#003049]/10">
+                            <span class="text-[10px] font-bold text-[#4D6273]">Fixed / Variable Split</span>
+                            <p class="text-xs font-extrabold text-[#003049] mt-0.5">₹${fixedLpa}L Fix • ₹${varLpa}L Var</p>
+                        </div>
+                        <div class="p-2.5 bg-white rounded-lg border border-[#003049]/10">
+                            <span class="text-[10px] font-bold text-[#4D6273]">Buyout (${days}d Basic / Gross)</span>
+                            <p class="text-xs font-extrabold text-[#D62828] mt-0.5">₹${buyoutBasic.toLocaleString('en-IN')} / ₹${buyoutGross.toLocaleString('en-IN')}</p>
+                        </div>
+                    `;
+                }
+                return `CTC Summary: Current ₹${cur} LPA → Expected ₹${exp} LPA (+${hikePct}% hike) | Fixed: ₹${fixedLpa}L, Variable: ₹${varLpa}L | Est. In-Hand: ₹${monthlyInHand.toLocaleString('en-IN')}/mo | ${days}-day Buyout: ₹${buyoutBasic.toLocaleString('en-IN')} (Basic) to ₹${buyoutGross.toLocaleString('en-IN')} (Gross).`;
+            }
+
+            function openHmBrief() {
+                const body = document.getElementById('hmBriefContent');
+                if (!body) return;
+                const liQuery = buildPlatformQuery(DEFAULT_PLATFORMS[0]);
+                const nativeQ = buildNativeBoolean('naukri');
+                body.innerHTML = `
+                    <div class="space-y-1">
+                        <h3 class="text-base font-extrabold text-[#003049]">Kickoff Sourcing Brief: ${escapeHtml(state.titles[0] || 'Open Mandate')}</h3>
+                        <p class="text-xs text-[#4D6273]">Locations: ${escapeHtml(state.locations.join(', ') || 'Flexible')} • Experience: ${escapeHtml(state.minExp || '—')}–${escapeHtml(state.maxExp || '—')} yrs</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                            <p class="font-bold text-[#003049] mb-1">Target Titles</p>
+                            <p class="text-[#4D6273]">${escapeHtml(state.titles.join(', ') || '—')}</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                            <p class="font-bold text-[#003049] mb-1">Must-Have Skills</p>
+                            <p class="text-[#4D6273]">${escapeHtml(state.mustSkills.join(', ') || '—')}</p>
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 space-y-1.5">
+                        <p class="font-bold text-[#003049]">Approved LinkedIn X-Ray String</p>
+                        <p class="font-mono-code text-[11px] break-words text-[#0F2537]">${escapeHtml(liQuery)}</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-[#FAF8F1] border border-[#003049]/12 space-y-1.5">
+                        <p class="font-bold text-[#003049]">Approved Naukri / Resdex Boolean</p>
+                        <p class="font-mono-code text-[11px] break-words text-[#0F2537]">${escapeHtml(nativeQ)}</p>
+                    </div>
+                `;
+                document.getElementById('hmBriefModal')?.classList.remove('hidden');
+            }
+
+            function runJdAudit() {
+                const raw = (document.getElementById('jdTextarea')?.value || '').trim();
+                const body = document.getElementById('jdAuditBody');
+                if (!body) return;
+                if (!raw) {
+                    showToast('Paste a Job Description in Step 1 first.');
+                    return;
+                }
+                const lower = raw.toLowerCase();
+                const issues = [];
+                const biasTerms = ['rockstar', 'ninja', 'guru', 'young', 'aggressive', 'manpower', 'salesman'];
+                const foundBias = biasTerms.filter(w => lower.includes(w));
+                if (foundBias.length) issues.push(`Inclusive Language Warning: Avoid exclusionary buzzwords like "${foundBias.join(', ')}".`);
+                if (!/(hybrid|remote|onsite|wfo|work from)/i.test(raw)) issues.push('Missing Work Mode: Clarify Hybrid / Remote / Onsite policy to boost apply rates by ~30%.');
+                if (!/(lpa|ctc|salary|compensation|budget)/i.test(raw)) issues.push('Missing Comp Band: Adding a salary range or benefits note improves candidate reply rates.');
+                if (raw.split(/\s+/).length < 40) issues.push('Short JD: Add 3–4 bullet points on Day-1 impact and growth trajectory.');
+                if (!issues.length) issues.push('Great job! Your JD is balanced, clear, and free of common bias triggers.');
+
+                const score = Math.max(55, 100 - (issues.length * 12));
+                const rewritten = `Role: ${state.titles[0] || 'Target Role'}\nLocation: ${state.locations.join(', ') || 'India'} (Hybrid / Flexible)\nExperience: ${state.minExp || '4'} - ${state.maxExp || '8'} years\n\nWhat You Will Own:\n• Lead high-impact initiatives using ${state.mustSkills.join(', ') || 'core domain skills'}.\n• Partner cross-functionally to ship measurable business outcomes.\n\nWhat We Look For:\n• Hands-on expertise in ${state.mustSkills.join(', ') || 'key skills'}.\n• Good-to-have exposure: ${state.bonusSkills.join(', ') || 'modern tooling'}.\n\nWhy Join Us:\n• Transparent compensation band, flexible work culture, and fast career growth.`;
+                state.lastRewrittenJd = rewritten;
+
+                body.innerHTML = `
+                    <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F1] border border-[#003049]/12">
+                        <span class="font-bold text-[#003049]">JD Conversion &amp; Inclusion Score</span>
+                        <span class="px-3 py-1 rounded-full font-extrabold text-sm ${score >= 80 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#FCBF49]/50 text-[#003049]'}">${score}/100</span>
+                    </div>
+                    <ul class="list-disc pl-5 space-y-1.5 text-[#D62828]">
+                        ${issues.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+                    </ul>
+                    <div class="space-y-1.5">
+                        <p class="font-bold text-[#003049]">High-Converting Inclusive Rewrite:</p>
+                        <textarea rows="8" readonly class="ui-input text-xs bg-[#FAF8F1]">${escapeHtml(rewritten)}</textarea>
+                    </div>
+                `;
+                document.getElementById('jdAuditModal')?.classList.remove('hidden');
+            }
+
+            function runBooleanDebugger(autoFix = false) {
+                const input = document.getElementById('debugInputBox');
+                const out = document.getElementById('debugOutputArea');
+                if (!input || !out) return;
+                let str = input.value.trim();
+                if (!str) { showToast('Paste a Boolean string to debug.'); return; }
+
+                const warnings = [];
+                const openP = (str.match(/\(/g) || []).length;
+                const closeP = (str.match(/\)/g) || []).length;
+                if (openP !== closeP) warnings.push(`Unbalanced parentheses: ${openP} "(" vs ${closeP} ")".`);
+                const quoteCount = (str.match(/"/g) || []).length;
+                if (quoteCount % 2 !== 0) warnings.push('Unclosed double quotation mark (").');
+                if (/\b(and|or|not)\b/.test(str)) warnings.push('Lowercase boolean operators found (use uppercase AND / OR / NOT).');
+                const wc = countWords(str);
+                if (wc > 32) warnings.push(`Exceeds Google's 32-word limit (${wc} words).`);
+
+                if (autoFix) {
+                    str = str.replace(/\band\b/g, 'AND').replace(/\bor\b/g, 'OR').replace(/\bnot\b/g, 'NOT');
+                    if (quoteCount % 2 !== 0) str += '"';
+                    if (openP > closeP) str += ')'.repeat(openP - closeP);
+                    input.value = str;
+                    showToast('Boolean syntax auto-fixed!');
+                }
+
+                out.classList.remove('hidden');
+                out.innerHTML = warnings.length
+                    ? `<p class="font-bold text-[#D62828]">Found ${warnings.length} issue(s):</p><ul class="list-disc pl-4 text-[#D62828]">${warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul>`
+                    : `<p class="font-bold text-emerald-700">✓ Clean syntax! (${wc} words — ready for Google &amp; portals).</p>`;
+            }
+
+            // =========================================================================
+            // 8. TAB & TRACK SWITCHING
+            // =========================================================================
+            function switchWorkspaceTab(tabName) {
+                state.activeTab = tabName;
+                document.querySelectorAll('.workspace-tab').forEach(btn => {
+                    const active = btn.getAttribute('data-tab') === tabName;
+                    btn.classList.toggle('bg-[#003049]', active);
+                    btn.classList.toggle('text-white', active);
+                    btn.classList.toggle('text-[#003049]', !active);
+                });
+                document.querySelectorAll('.workspace-view').forEach(view => {
+                    view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+                });
+                if (tabName === 'outreach' && !document.getElementById('outreachOutput')?.value) generateOutreachMessage();
+                if (tabName === 'screening') renderScreening();
+                if (tabName === 'market') renderMarketSnapshot();
+                if (tabName === 'presets') renderPresets();
+            }
+
+            function setTrack(track) {
+                state.track = track;
+                document.querySelectorAll('.track-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-track') === track;
+                    btn.className = `track-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${active ? 'bg-[#003049] text-white shadow-sm' : 'text-[#003049] hover:bg-white/70'}`;
+                });
+                const badge = document.getElementById('trackHintBadge');
+                if (badge) badge.textContent = track === 'tech' ? 'Tech Track' : track === 'nontech' ? 'Non-Tech Track' : 'All Roles';
+
+                // Switch default example parameters if user hasn't pasted a custom JD
+                const jdEmpty = !(document.getElementById('jdTextarea')?.value || '').trim();
+                if (jdEmpty && track === 'nontech') {
+                    state.titles = ['Enterprise Account Executive', 'B2B Sales Manager'];
+                    state.mustSkills = ['Enterprise Sales', 'B2B SaaS'];
+                    state.bonusSkills = ['Salesforce', 'Pipeline Management'];
+                } else if (jdEmpty && track === 'tech') {
+                    state.titles = ['Senior Frontend Engineer', 'Frontend Lead'];
+                    state.mustSkills = ['React', 'TypeScript'];
+                    state.bonusSkills = ['Next.js', 'GraphQL'];
+                }
+
+                renderAllChips();
+                renderResults();
+                renderMarketSnapshot();
+            }
+
+            // =========================================================================
+            // 9. EVENT BINDING & SAFE INITIALIZATION
+            // =========================================================================
+            function commitChipFromInput(inputEl, stateKey) {
+                if (!inputEl || !Array.isArray(state[stateKey])) return;
+                const rawParts = inputEl.value.split(',').map(s => s.trim()).filter(Boolean);
+                if (!rawParts.length) return;
+                let added = false;
+                rawParts.forEach(val => {
+                    if (!state[stateKey].includes(val)) {
+                        state[stateKey].push(val);
+                        added = true;
+                    }
+                });
+                inputEl.value = '';
+                if (added) {
+                    renderAllChips();
+                    renderResults();
+                }
+            }
+
+            function bindChipInput(inputId, stateKey) {
+                const input = document.getElementById(inputId);
+                if (!input) return;
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ',') {
+                        e.preventDefault();
+                        commitChipFromInput(input, stateKey);
+                    }
+                });
+                input.addEventListener('blur', () => commitChipFromInput(input, stateKey));
+            }
+
+            function bindEvents() {
+                // Track Switcher
+                document.querySelectorAll('.track-btn').forEach(btn => {
+                    btn.addEventListener('click', () => setTrack(btn.getAttribute('data-track')));
+                });
+
+                // Workspace Tabs & Jump Links
+                document.querySelectorAll('.workspace-tab').forEach(btn => {
+                    btn.addEventListener('click', () => switchWorkspaceTab(btn.getAttribute('data-tab')));
+                });
+                document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+                    btn.addEventListener('click', () => switchWorkspaceTab(btn.getAttribute('data-jump-tab')));
+                });
+
+                // Step 1 Collapse
+                document.getElementById('toggleStep1Btn')?.addEventListener('click', (e) => {
+                    const body = document.getElementById('step1Body');
+                    if (!body) return;
+                    const hidden = body.classList.toggle('hidden');
+                    e.currentTarget.textContent = hidden ? 'Show' : 'Hide';
+                    e.currentTarget.setAttribute('aria-expanded', String(!hidden));
+                });
+
+                // Sample JD Buttons
+                document.getElementById('sampleTechBtn')?.addEventListener('click', () => {
+                    document.getElementById('jdTextarea').value = SAMPLE_JDS.tech;
+                    setTrack('tech');
+                    parseJDText(SAMPLE_JDS.tech);
+                });
+                document.getElementById('sampleNonTechBtn')?.addEventListener('click', () => {
+                    document.getElementById('jdTextarea').value = SAMPLE_JDS.nontech;
+                    setTrack('nontech');
+                    parseJDText(SAMPLE_JDS.nontech);
+                });
+
+                // JD File Dropzone
+                const jdZone = document.getElementById('jdDropzone');
+                const jdInput = document.getElementById('jdFileInput');
+                jdZone?.addEventListener('click', () => jdInput?.click());
+                jdZone?.addEventListener('dragover', (e) => { e.preventDefault(); jdZone.classList.add('border-[#F77F00]'); });
+                jdZone?.addEventListener('dragleave', () => jdZone.classList.remove('border-[#F77F00]'));
+                jdZone?.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    jdZone.classList.remove('border-[#F77F00]');
+                    if (e.dataTransfer.files?.[0]) handleJdFileUpload(e.dataTransfer.files[0]);
+                });
+                jdInput?.addEventListener('change', (e) => {
+                    if (e.target.files?.[0]) handleJdFileUpload(e.target.files[0]);
+                });
+
+                // Extract & Audit JD
+                document.getElementById('aiExtractBtn')?.addEventListener('click', () => {
+                    parseJDText(document.getElementById('jdTextarea')?.value || '');
+                });
+                document.getElementById('auditJdBtn')?.addEventListener('click', runJdAudit);
+                document.getElementById('applyRewrittenJdBtn')?.addEventListener('click', () => {
+                    if (state.lastRewrittenJd) {
+                        document.getElementById('jdTextarea').value = state.lastRewrittenJd;
+                        document.getElementById('jdAuditModal')?.classList.add('hidden');
+                        showToast('Improved JD applied to Step 1!');
+                    }
+                });
+
+                // Step 2 Chip Inputs & + Add Buttons
+                bindChipInput('titleInput', 'titles');
+                bindChipInput('mustSkillInput', 'mustSkills');
+                bindChipInput('locationInput', 'locations');
+                bindChipInput('bonusSkillInput', 'bonusSkills');
+                bindChipInput('companyInput', 'companies');
+                bindChipInput('eduInput', 'education');
+                bindChipInput('excludeInput', 'exclusions');
+
+                document.querySelectorAll('.chip-add-btn').forEach(btn => {
+                    btn.addEventListener('mousedown', (e) => e.preventDefault());
+                    btn.addEventListener('click', () => {
+                        const inputEl = document.getElementById(btn.getAttribute('data-add-input'));
+                        commitChipFromInput(inputEl, btn.getAttribute('data-add-key'));
+                        inputEl?.focus();
+                    });
+                });
+
+                // Delegated Chip Removal & Idea Pill Clicks
+                document.addEventListener('click', (e) => {
+                    const rem = e.target.closest('[data-remove-key]');
+                    if (rem) {
+                        const key = rem.getAttribute('data-remove-key');
+                        const idx = Number(rem.getAttribute('data-remove-idx'));
+                        if (Array.isArray(state[key])) {
+                            state[key].splice(idx, 1);
+                            renderAllChips();
+                            renderResults();
+                        }
+                        return;
+                    }
+                    const idea = e.target.closest('.idea-pill');
+                    if (idea) {
+                        const key = idea.getAttribute('data-idea-key');
+                        const val = idea.getAttribute('data-idea-val');
+                        if (Array.isArray(state[key]) && !state[key].includes(val)) {
+                            state[key].push(val);
+                            renderAllChips();
+                            renderResults();
+                        }
+                    }
+                });
+
+                // Collapsible More Filters
+                document.getElementById('toggleMoreFiltersBtn')?.addEventListener('click', () => {
+                    const body = document.getElementById('moreFiltersBody');
+                    const arrow = document.getElementById('moreFiltersArrow');
+                    if (!body) return;
+                    const hidden = body.classList.toggle('hidden');
+                    if (arrow) arrow.textContent = hidden ? '▼' : '▲';
+                });
+
+                // Experience, Freshness, Checkboxes
+                document.getElementById('minExpInput')?.addEventListener('input', (e) => { state.minExp = e.target.value; updateActiveFiltersCount(); renderResults(); });
+                document.getElementById('maxExpInput')?.addEventListener('input', (e) => { state.maxExp = e.target.value; updateActiveFiltersCount(); renderResults(); });
+                document.getElementById('freshnessSelect')?.addEventListener('change', (e) => { state.freshness = e.target.value; updateActiveFiltersCount(); renderResults(); });
+                document.getElementById('indiaDomainToggle')?.addEventListener('change', (e) => { state.indiaDomains = e.target.checked; renderResults(); });
+                document.getElementById('emailBoostToggle')?.addEventListener('change', (e) => { state.emailBoost = e.target.checked; updateActiveFiltersCount(); renderResults(); });
+                document.getElementById('immediateJoinerToggle')?.addEventListener('change', (e) => { state.immediateBoost = e.target.checked; updateActiveFiltersCount(); renderResults(); });
+
+                // Reset Params
+                document.getElementById('resetParamsBtn')?.addEventListener('click', () => {
+                    state.titles = [];
+                    state.mustSkills = [];
+                    state.bonusSkills = [];
+                    state.locations = [];
+                    state.companies = [];
+                    state.education = [];
+                    state.exclusions = ['intern', 'fresher', 'jobs'];
+                    state.minExp = '';
+                    state.maxExp = '';
+                    state.freshness = '';
+                    document.getElementById('minExpInput').value = '';
+                    document.getElementById('maxExpInput').value = '';
+                    document.getElementById('freshnessSelect').value = '';
+                    renderAllChips();
+                    renderResults();
+                    showToast('Parameters reset.');
+                });
+
+                // Global Reset All Button
+                document.getElementById('globalResetBtn')?.addEventListener('click', () => {
+                    state.track = 'all';
+                    state.category = 'all';
+                    state.platformSearch = '';
+                    state.precision = 'balanced';
+                    state.showAllPlatforms = false;
+                    state.splitIds.clear();
+
+                    state.titles = [];
+                    state.mustSkills = [];
+                    state.bonusSkills = [];
+                    state.locations = [];
+                    state.companies = [];
+                    state.education = [];
+                    state.exclusions = ['intern', 'fresher', 'jobs'];
+                    state.minExp = '';
+                    state.maxExp = '';
+                    state.freshness = '';
+                    state.indiaDomains = true;
+                    state.emailBoost = false;
+                    state.immediateBoost = false;
+                    state.matches = [];
+                    state.screeningRatings = {};
+                    state.lastRewrittenJd = '';
+
+                    const clearVal = (id) => { const el = document.getElementById(id); if (el) el.value = ''; };
+                    ['jdTextarea', 'jdFileInput', 'minExpInput', 'maxExpInput', 'freshnessSelect', 'platformSearchInput', 'outreachCandidateName', 'outreachRecruiterName', 'outreachOutput', 'pasteCandidateName', 'pasteResumeText', 'debugInputBox'].forEach(clearVal);
+
+                    const jdStatus = document.getElementById('jdFileStatus');
+                    if (jdStatus) { jdStatus.textContent = ''; jdStatus.classList.add('hidden'); }
+                    const debugOut = document.getElementById('debugOutputArea');
+                    if (debugOut) { debugOut.innerHTML = ''; debugOut.classList.add('hidden'); }
+
+                    const indiaToggle = document.getElementById('indiaDomainToggle');
+                    if (indiaToggle) indiaToggle.checked = true;
+                    const emailToggle = document.getElementById('emailBoostToggle');
+                    if (emailToggle) emailToggle.checked = false;
+                    const immToggle = document.getElementById('immediateJoinerToggle');
+                    if (immToggle) immToggle.checked = false;
+
+                    document.querySelectorAll('.track-btn').forEach(b => {
+                        const active = b.getAttribute('data-track') === 'all';
+                        b.className = `track-btn px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${active ? 'bg-[#003049] text-white shadow-sm' : 'text-[#003049] hover:bg-white/70'}`;
+                    });
+                    document.querySelectorAll('.cat-tab').forEach(b => {
+                        const active = b.getAttribute('data-cat') === 'all';
+                        b.className = `cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-[#003049] text-white' : 'bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]'}`;
+                    });
+                    document.querySelectorAll('.precision-btn').forEach(b => {
+                        const active = b.getAttribute('data-precision') === 'balanced';
+                        b.className = `precision-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${active ? 'bg-[#003049] text-white' : 'border border-[#003049]/15 text-[#003049] hover:bg-[#FAF8F1]'}`;
+                    });
+
+                    renderAllChips();
+                    renderResults();
+                    renderMatchMatrix();
+                    renderScreening();
+                    renderMarketSnapshot();
+                    switchWorkspaceTab('xray');
+                    showToast('Tool reset! Ready for a new search.');
+                });
+
+                // Category Filters & Platform Search
+                document.querySelectorAll('.cat-tab').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.category = btn.getAttribute('data-cat');
+                        document.querySelectorAll('.cat-tab').forEach(b => {
+                            const active = b.getAttribute('data-cat') === state.category;
+                            b.className = `cat-tab px-2.5 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-[#003049] text-white' : 'bg-[#FAF8F1] text-[#003049] hover:bg-[#EAE2B7]'}`;
+                        });
+                        renderResults();
+                    });
+                });
+                document.getElementById('platformSearchInput')?.addEventListener('input', (e) => {
+                    state.platformSearch = e.target.value.trim();
+                    renderResults();
+                });
+
+                // Precision Slider & 0-Results Fixer
+                document.querySelectorAll('.precision-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.precision = btn.getAttribute('data-precision');
+                        document.querySelectorAll('.precision-btn').forEach(b => {
+                            const active = b.getAttribute('data-precision') === state.precision;
+                            b.className = `precision-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${active ? 'bg-[#003049] text-white' : 'border border-[#003049]/15 text-[#003049] hover:bg-[#FAF8F1]'}`;
+                        });
+                        updatePlainEnglishBanner();
+                        renderResults();
+                    });
+                });
+                document.getElementById('zeroResultsFixBtn')?.addEventListener('click', () => {
+                    state.precision = 'broad';
+                    state.emailBoost = false;
+                    state.immediateBoost = false;
+                    document.getElementById('emailBoostToggle').checked = false;
+                    document.getElementById('immediateJoinerToggle').checked = false;
+                    document.querySelector('[data-precision="broad"]')?.click();
+                    showToast('0-Results Fixer applied: Switched to Broad OR mode & relaxed filters!');
+                });
+
+                // Collapsible Control Dock Drawers
+                document.querySelectorAll('.drawer-toggle-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.getAttribute('data-drawer');
+                        ['nativeDrawer', 'debugDrawer', 'customSiteDrawer'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (!el) return;
+                            if (id === targetId) el.classList.toggle('hidden');
+                            else el.classList.add('hidden');
+                        });
+                    });
+                });
+
+                // Native Boolean Tabs & Copy
+                document.querySelectorAll('.native-tab').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.nativeMode = btn.getAttribute('data-native');
+                        document.querySelectorAll('.native-tab').forEach(b => {
+                            const active = b.getAttribute('data-native') === state.nativeMode;
+                            b.className = `native-tab px-2.5 py-1 rounded-lg text-[11px] font-bold ${active ? 'bg-[#003049] text-white' : 'bg-white text-[#003049] border border-[#003049]/15'}`;
+                        });
+                        document.getElementById('nativeBooleanBox').value = buildNativeBoolean(state.nativeMode);
+                    });
+                });
+                document.getElementById('copyNativeBtn')?.addEventListener('click', () => {
+                    copyToClipboard(document.getElementById('nativeBooleanBox')?.value || '', 'Native Boolean copied!');
+                });
+
+                // Boolean Debugger
+                document.getElementById('runDebugBtn')?.addEventListener('click', () => runBooleanDebugger(false));
+                document.getElementById('autoFixDebugBtn')?.addEventListener('click', () => runBooleanDebugger(true));
+                document.getElementById('importDebugBtn')?.addEventListener('click', () => {
+                    const val = document.getElementById('debugInputBox')?.value || '';
+                    const quoted = [...val.matchAll(/"([^"]+)"/g)].map(m => m[1]);
+                    if (!quoted.length) { showToast('No quoted terms found to import.'); return; }
+                    state.titles = quoted.slice(0, 2);
+                    state.mustSkills = quoted.slice(2, 6);
+                    renderAllChips();
+                    renderResults();
+                    showToast(`Imported ${quoted.length} terms into interactive chips!`);
+                });
+
+                // Add Custom Site
+                document.getElementById('addCustomSiteBtn')?.addEventListener('click', () => {
+                    const name = (document.getElementById('customSiteName')?.value || '').trim();
+                    const domain = (document.getElementById('customSiteDomain')?.value || '').trim().replace(/^https?:\/\//, '');
+                    if (!domain) { showToast('Enter a domain (e.g. peerlist.io).'); return; }
+                    state.customSites.unshift({
+                        id: 'custom_' + Date.now(),
+                        name: name || domain,
+                        domain,
+                        category: 'custom',
+                        track: 'all',
+                        featured: true,
+                        isCustom: true,
+                        desc: `Custom X-Ray domain (${domain})`
+                    });
+                    saveStorage();
+                    document.getElementById('customSiteName').value = '';
+                    document.getElementById('customSiteDomain').value = '';
+                    renderResults();
+                    showToast(`Added custom site: ${name || domain}`);
+                });
+
+                // Show All 21 vs Top 4
+                document.getElementById('toggleShowAllPlatformsBtn')?.addEventListener('click', () => {
+                    state.showAllPlatforms = !state.showAllPlatforms;
+                    renderResults();
+                });
+
+                // Copy Top Visible Queries
+                document.getElementById('copyAllVisibleBtn')?.addEventListener('click', (e) => {
+                    const boxes = Array.from(document.querySelectorAll('#resultsContainer .platform-query-box'));
+                    if (!boxes.length) { showToast('No X-Ray queries visible.'); return; }
+                    const text = boxes.map(ta => {
+                        const title = ta.closest('article')?.querySelector('h3')?.textContent?.trim() || 'Platform';
+                        return `### ${title}\n${ta.value}`;
+                    }).join('\n\n');
+                    copyToClipboard(text, `Copied ${boxes.length} X-Ray queries!`);
+                    flashButtonCopied(e.currentTarget, 'Copy Top Queries');
+                });
+
+                // Outreach Controls
+                document.querySelectorAll('.channel-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        state.outreachChannel = btn.getAttribute('data-channel');
+                        updateChannelButtons();
+                        generateOutreachMessage();
+                    });
+                });
+                document.getElementById('generateOutreachBtn')?.addEventListener('click', generateOutreachMessage);
+                document.getElementById('copyOutreachBtn')?.addEventListener('click', () => {
+                    copyToClipboard(document.getElementById('outreachOutput')?.value || '', 'Outreach message copied!');
+                });
+
+                // Screening Controls
+                document.getElementById('generateScreeningBtn')?.addEventListener('click', () => {
+                    renderScreening();
+                    showToast('Screening scorecard refreshed.');
+                });
+                document.getElementById('copyScreeningBtn')?.addEventListener('click', () => {
+                    const items = Array.from(document.querySelectorAll('#screeningList > div')).map(d => d.innerText.replace(/\s+/g, ' ').trim());
+                    copyToClipboard(items.join('\n\n'), 'Screening scorecard copied!');
+                });
+
+                // Bulk Resume Match Matrix
+                const resZone = document.getElementById('resumeDropzone');
+                const resInput = document.getElementById('resumeFileInput');
+                resZone?.addEventListener('click', () => resInput?.click());
+                resZone?.addEventListener('dragover', (e) => { e.preventDefault(); resZone.classList.add('border-[#F77F00]'); });
+                resZone?.addEventListener('dragleave', () => resZone.classList.remove('border-[#F77F00]'));
+                const processResumes = async (fileList) => {
+                    const files = Array.from(fileList || []).slice(0, 5);
+                    if (!files.length) return;
+                    setLoading(true);
+                    for (const f of files) {
+                        try {
+                            const txt = await extractTextFromFile(f);
+                            const cleanName = f.name.replace(/\.[^.]+$/, '');
+                            state.matches.push(scoreResumeAgainstMandate(cleanName, txt));
+                        } catch (err) {
+                            console.warn('Resume parse error:', err);
+                        }
+                    }
+                    setLoading(false);
+                    renderMatchMatrix();
+                    showToast(`Scored ${files.length} resume(s) against active mandate!`);
+                };
+                resZone?.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    resZone.classList.remove('border-[#F77F00]');
+                    processResumes(e.dataTransfer.files);
+                });
+                resInput?.addEventListener('change', (e) => processResumes(e.target.files));
+                document.getElementById('scorePastedResumeBtn')?.addEventListener('click', () => {
+                    const name = (document.getElementById('pasteCandidateName')?.value || '').trim() || `Candidate ${state.matches.length + 1}`;
+                    const txt = (document.getElementById('pasteResumeText')?.value || '').trim();
+                    if (!txt) { showToast('Paste resume text first.'); return; }
+                    state.matches.push(scoreResumeAgainstMandate(name, txt));
+                    document.getElementById('pasteCandidateName').value = '';
+                    document.getElementById('pasteResumeText').value = '';
+                    renderMatchMatrix();
+                    showToast(`Scored ${name}!`);
+                });
+                document.getElementById('clearMatchesBtn')?.addEventListener('click', () => {
+                    state.matches = [];
+                    renderMatchMatrix();
+                });
+                document.getElementById('copyMatchMatrixBtn')?.addEventListener('click', () => {
+                    if (!state.matches.length) { showToast('No candidates in matrix yet.'); return; }
+                    const sorted = [...state.matches].sort((a, b) => b.score - a.score);
+                    const summary = sorted.map((m, i) => `#${i + 1} ${m.name} — ${m.score}% | Matched: ${m.matched.join(', ') || 'None'} | Gaps: ${m.flags.join('; ')}`).join('\n');
+                    copyToClipboard(summary, 'HM Candidate Matrix copied!');
+                });
+
+                // Market Refresh
+                document.getElementById('refreshMarketBtn')?.addEventListener('click', () => {
+                    renderMarketSnapshot();
+                    showToast('Market benchmark refreshed.');
+                });
+
+                // Presets
+                document.getElementById('autoNamePresetBtn')?.addEventListener('click', () => {
+                    const role = state.titles[0] || 'Mandate';
+                    const loc = state.locations[0] || 'India';
+                    document.getElementById('presetNameInput').value = `${role} — ${loc}`;
+                });
+                const saveCurrentPreset = () => {
+                    const input = document.getElementById('presetNameInput');
+                    const name = (input?.value || '').trim() || `${state.titles[0] || 'Mandate'} — ${state.locations[0] || 'India'}`;
+                    state.presets.unshift({
+                        id: Date.now(),
+                        name,
+                        titles: [...state.titles],
+                        mustSkills: [...state.mustSkills],
+                        bonusSkills: [...state.bonusSkills],
+                        locations: [...state.locations],
+                        companies: [...state.companies],
+                        education: [...state.education],
+                        exclusions: [...state.exclusions],
+                        freshness: state.freshness
+                    });
+                    saveStorage();
+                    if (input) input.value = '';
+                    renderPresets();
+                    showToast(`Saved preset: ${name}`);
+                };
+                document.getElementById('savePresetBtn')?.addEventListener('click', saveCurrentPreset);
+                document.getElementById('quickSavePresetBtn')?.addEventListener('click', saveCurrentPreset);
+
+                // Modals Open/Close
+                document.getElementById('openGuideModalBtn')?.addEventListener('click', () => document.getElementById('guideModal')?.classList.remove('hidden'));
+                document.getElementById('guideLoadSampleBtn')?.addEventListener('click', () => {
+                    document.getElementById('guideModal')?.classList.add('hidden');
+                    document.getElementById('sampleTechBtn')?.click();
+                });
+                document.getElementById('openCtcModalBtn')?.addEventListener('click', () => {
+                    computeCtc();
+                    document.getElementById('ctcModal')?.classList.remove('hidden');
+                });
+                ['ctcCurrent', 'ctcExpected', 'ctcVariablePct', 'ctcBuyoutDays'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('input', computeCtc);
+                });
+                document.getElementById('copyCtcSummaryBtn')?.addEventListener('click', () => {
+                    copyToClipboard(computeCtc(), 'CTC call summary copied!');
+                });
+
+                document.getElementById('openHmBriefBtn')?.addEventListener('click', openHmBrief);
+                document.getElementById('printHmBriefBtn')?.addEventListener('click', () => window.print());
+                document.getElementById('copyHmBriefBtn')?.addEventListener('click', () => {
+                    copyToClipboard(document.getElementById('hmBriefContent')?.innerText || '', 'Hiring Manager Brief copied!');
+                });
+
+                // Generic Modal Close Buttons & Backdrop/Esc
+                document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById(btn.getAttribute('data-close-modal'))?.classList.add('hidden');
+                    });
+                });
+                ['guideModal', 'ctcModal', 'hmBriefModal', 'jdAuditModal'].forEach(id => {
+                    const modal = document.getElementById(id);
+                    modal?.addEventListener('click', (e) => {
+                        if (e.target === modal) modal.classList.add('hidden');
+                    });
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        ['guideModal', 'ctcModal', 'hmBriefModal', 'jdAuditModal'].forEach(id => {
+                            document.getElementById(id)?.classList.add('hidden');
+                        });
+                    }
+                });
+            }
+
+            function initApp() {
+                loadStorage();
+                document.getElementById('minExpInput').value = state.minExp;
+                document.getElementById('maxExpInput').value = state.maxExp;
+                bindEvents();
+                renderAllChips();
+                renderResults();
+                renderPresets();
+            }
+
+            const safeInit = () => {
+                try {
+                    initApp();
+                } catch (err) {
+                    console.error('TalentX-Ray Studio init error:', err);
+                    const rc = document.getElementById('resultsContainer');
+                    if (rc) {
+                        rc.innerHTML = `<div class="ui-card p-5 border-l-4 border-l-[#D62828] text-xs text-[#D62828]"><strong>Initialization Error:</strong> ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+                    }
+                }
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', safeInit);
+            } else {
+                safeInit();
+            }
+        })();
+    </script>
+</body>
+</html>
